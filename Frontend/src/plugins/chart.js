@@ -2,6 +2,7 @@ import {
   Chart,
   ArcElement,
   BarElement,
+  LineController,
   LineElement,
   PointElement,
   CategoryScale,
@@ -10,8 +11,8 @@ import {
   Tooltip
 } from 'chart.js'
 
-// Registramos apenas o que os gráficos do projeto usam
-Chart.register(ArcElement, BarElement, LineElement, PointElement, CategoryScale, LinearScale, Filler, Tooltip)
+// Registramos apenas o que os gráficos do projeto usam (LineController: mediana desenhada dentro do boxplot)
+Chart.register(ArcElement, BarElement, LineController, LineElement, PointElement, CategoryScale, LinearScale, Filler, Tooltip)
 
 Chart.defaults.font.family = '"DM Sans", sans-serif'
 Chart.defaults.color = '#64748b'
