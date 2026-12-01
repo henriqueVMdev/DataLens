@@ -24,6 +24,15 @@ public interface ClienteRepository extends JpaRepository<Cliente, Integer> {
 			""")
 	List<Cliente> listar(Integer idConsultor);
 
+	// clientes já com contratos e serviços carregados (análise estatística, sem N+1)
+	@Query("""
+			select distinct c from Cliente c
+			left join fetch c.contratos ct
+			left join fetch ct.servico
+			where :idConsultor is null or c.consultor.idConsultor = :idConsultor
+			""")
+	List<Cliente> listarComContratos(Integer idConsultor);
+
 	// quantidade de clientes por segmento, do maior para o menor
 	@Query("""
 			select new br.senai.datalens.dto.ContagemDTO(c.segmento, count(c))
