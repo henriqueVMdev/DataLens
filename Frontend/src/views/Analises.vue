@@ -162,6 +162,9 @@
         </div>
       </div>
     </section>
+
+    <!-- Estatística da carteira (Python); acompanha só o filtro de consultor -->
+    <EstatisticasCarteira :id-consultor="idConsultorFiltrado" />
   </div>
 </template>
 
@@ -171,6 +174,7 @@ import {
   Download, Search, Users, DollarSign, Wallet, TriangleAlert, Table, LayoutGrid, ArrowUp, ArrowDown, ArrowUpDown
 } from 'lucide-vue-next'
 import CardIndicador from '../components/CardIndicador.vue'
+import EstatisticasCarteira from '../components/EstatisticasCarteira.vue'
 import { requisitar } from '../services/api'
 import { formatarMoeda, formatarNumero } from '../utils/formatar'
 import { exportarCSV } from '../utils/exportarCSV'
@@ -232,6 +236,11 @@ const ordenacao = reactive({ campo: 'faturamento', crescente: false })
 const pagina = ref(1)
 
 const temFiltro = computed(() => Object.values(filtros).some(Boolean))
+
+// id do consultor escolhido no filtro (o filtro guarda o nome); null = todos
+const idConsultorFiltrado = computed(() =>
+  consultores.value.find((consultor) => consultor.nome === filtros.consultor)?.idConsultor ?? null
+)
 
 const clientesFiltrados = computed(() => {
   const busca = filtros.busca.toLowerCase()
