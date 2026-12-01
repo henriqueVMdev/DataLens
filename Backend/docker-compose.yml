@@ -15,7 +15,7 @@ services:
 
   # serviço Python: só a API acessa, por isso não expõe porta para fora
   processamento:
-    build: ../Processamento
+    build: ../Data
 
   api:
     build: .
