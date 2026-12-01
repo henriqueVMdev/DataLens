@@ -73,11 +73,25 @@ Login de teste (consultores fictícios): `ana.souza@exemplo.com` / `datalens123`
 
 Testes: `./mvnw test` (Backend) e `.venv/bin/pytest` (Data).
 
+### Cálculos estatísticos (Ciência de Dados)
+
+A tela de Análises chama `GET /analises?consultor=ID` (filtro opcional). O Java lê a carteira do banco e envia ao Python
+(`POST /analisar`, em `Data/app/analise.py`), que devolve:
+
+- faturamento: média, mediana, desvio padrão amostral, mínimo, quartis e máximo (geral, por segmento e por nível);
+- proporções e moda de nível, segmento e serviços; média de serviços por nível; clientes do quartil superior;
+- testes de hipótese interpretados (α = 0,05): Shapiro-Wilk (normalidade do faturamento), qui-quadrado
+  (segmento × nível, com aviso pela regra de Cochran) e correlação de Spearman (faturamento × nº de serviços);
+- dados dos gráficos: contratações por mês (linha), dispersão, histograma (regra de Sturges) e boxplot por segmento;
+- limitações da base (faixa de faturamento convertida no ponto médio, clientes sem faturamento, contratos sem data).
+
+O que a base não permite calcular volta como `null` ou "não aplicado", nunca como valor inventado.
+
 ## Estrutura do projeto
 
 ```
 Backend/             # API em Java (Spring Boot): login, upload, dashboard e listagens
-Data/                # Serviço Python (FastAPI + pandas): lê, valida e padroniza as planilhas (+ planilha_exemplo.xlsx fictícia)
+Data/                # Serviço Python (FastAPI + pandas + scipy): trata as planilhas e faz os cálculos estatísticos (+ planilha_exemplo.xlsx fictícia)
 Frontend/            # Aplicação Vue + Vite
 └── src/
     ├── assets/          # Estilos globais, logos e imagens
