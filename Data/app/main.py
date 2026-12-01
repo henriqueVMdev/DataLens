@@ -1,7 +1,8 @@
 """API do serviço de processamento: chamada só pelo backend Java, nunca pelo front."""
 
-from fastapi import FastAPI, UploadFile
+from fastapi import Body, FastAPI, UploadFile
 
+from app.analise import analisar
 from app.processamento import processar
 
 app = FastAPI(title="DataLens - Processamento de planilhas")
@@ -11,6 +12,12 @@ app = FastAPI(title="DataLens - Processamento de planilhas")
 async def processar_planilha(arquivo: UploadFile) -> dict:
     """Recebe a planilha (campo multipart "arquivo") e devolve o resultado da validação/padronização."""
     return processar(await arquivo.read(), arquivo.filename or "")
+
+
+@app.post("/analisar")
+def analisar_carteira(corpo: dict = Body(...)) -> dict:
+    """Recebe a carteira lida do banco ({"clientes": [...]}) e devolve os cálculos estatísticos."""
+    return analisar(corpo.get("clientes", []))
 
 
 @app.get("/saude")
