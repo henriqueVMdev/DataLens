@@ -1,6 +1,7 @@
 package br.senai.datalens.config;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -9,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -17,6 +19,9 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 // Segurança da API: login livre, todo o resto exige token JWT no header Authorization: Bearer <token>
 @Configuration
@@ -37,6 +42,7 @@ public class SegurancaConfig {
 	@Bean
 	SecurityFilterChain regrasDeAcesso(HttpSecurity http) throws Exception {
 		return http
+				.cors(Customizer.withDefaults())
 				.csrf(csrf -> csrf.disable())
 				.sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(rotas -> rotas
@@ -45,6 +51,18 @@ public class SegurancaConfig {
 						.anyRequest().authenticated())
 				.oauth2ResourceServer(recurso -> recurso.jwt(jwt -> {}))
 				.build();
+	}
+
+	// CORS: só os endereços do front em CORS_ORIGENS (separados por vírgula) podem chamar a API pelo navegador
+	@Bean
+	CorsConfigurationSource corsConfigurationSource(@Value("${cors.origens}") List<String> origens) {
+		CorsConfiguration regras = new CorsConfiguration();
+		regras.setAllowedOrigins(origens);
+		regras.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+		regras.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+		UrlBasedCorsConfigurationSource fonte = new UrlBasedCorsConfigurationSource();
+		fonte.registerCorsConfiguration("/**", regras);
+		return fonte;
 	}
 
 	// assina os tokens gerados no login
