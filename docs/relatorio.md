@@ -64,7 +64,36 @@ Feito com PostgreSQL em container, serviço Python e API rodando juntos:
 - cadastro, edição e exclusão de cliente pela API (201, 409 com código repetido, 400 com segmento inválido, 204 na exclusão);
 - CORS liberado só para a origem configurada.
 
-## 3. Limitações dos dados
+## 3. Decisões técnicas
+
+### Python como serviço HTTP, e não via `ProcessBuilder`
+
+O enunciado de Back-end sugere chamar o script Python a partir do Java com `ProcessBuilder`. A parte de Nuvem do mesmo
+enunciado trata o Python como um microsserviço separado da API. A equipe seguiu esta segunda forma (AGENTS.md §11):
+o Python roda como serviço FastAPI e a API Java o chama por HTTP.
+
+| Rota do Python | Quem chama | Para quê |
+|---|---|---|
+| `POST /processar` | Upload da planilha | Ler, validar, padronizar e gerar os insights |
+| `POST /padronizar-cliente` | Cadastro e edição de cliente | Aplicar as mesmas regras do upload a um cliente avulso |
+| `POST /analisar` | Tela de Análises | Cálculos estatísticos da carteira |
+| `GET /saude` | Monitoramento | Saber se o serviço está no ar |
+
+O que essa escolha permite no projeto:
+
+- **Cada parte com o seu ambiente.** O Python roda no próprio container (`processamento` no `docker-compose.yml`), então
+  o container da API não precisa ter Python e bibliotecas instalados.
+- **Contrato claro.** Java e Python trocam JSON; o Java não reimplementa nenhuma regra de leitura ou cálculo.
+- **Testes separados.** As regras de dados têm 44 testes próprios em Python, sem depender da API.
+- **Falha visível.** Se o Python estiver fora do ar, a API responde 503 com mensagem em português e o envio fica
+  registrado na telemetria como `FALHA_PROCESSAMENTO`.
+
+### Consumo da API no front com axios
+
+As telas chamam a API por `Frontend/src/services/api.js`, que usa axios: envia o token em toda requisição, mostra o
+progresso do upload e transforma qualquer erro em mensagem amigável em português. Token expirado leva de volta ao login.
+
+## 4. Limitações dos dados
 
 - **Planilha real ainda não recebida.** O formato aceito foi definido com base na descrição da demanda e na planilha
   fictícia `Data/planilha_exemplo.xlsx`. Nomes de coluna, formato das faixas e separadores de serviço devem ser
@@ -81,7 +110,7 @@ Feito com PostgreSQL em container, serviço Python e API rodando juntos:
   Cochran no qui-quadrado). O sistema mostra o motivo em vez de inventar um resultado.
 - **Valores em dinheiro** são gravados como `numeric(15,2)` (BigDecimal no Java).
 
-## 4. Melhorias futuras
+## 5. Melhorias futuras
 
 - Conferir as regras de leitura com a planilha real e ajustar o mapa de equivalências de segmento.
 - Validar com a empresa as regras de insight e os cortes do nível A/B/C.
