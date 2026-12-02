@@ -9,6 +9,7 @@ Plataforma de inteligência comercial para limpeza, análise e visualização de
 - [Como executar](#como-executar)
 - [Estrutura do projeto](#estrutura-do-projeto)
 - [Telas e rotas](#telas-e-rotas)
+- [Documentação](#documentação)
 - [Equipe](#equipe)
 
 ## Sobre o projeto
@@ -18,7 +19,9 @@ O DataLens é dividido em duas áreas:
 - **Área pública** — página inicial de apresentação do produto e tela de login.
 - **Área interna** — dashboard, importação de planilhas, análises e demais módulos de gestão da carteira de clientes, acessados após o login.
 
-Este repositório contém o front-end da aplicação, construído com dados simulados enquanto a integração com a API ainda está em desenvolvimento.
+O repositório reúne as três partes do sistema: o front-end (Vue), a API (Java/Spring Boot) e o serviço de tratamento
+e análise de dados (Python). O fluxo principal é: enviar a planilha → validar e padronizar no Python → gravar no
+PostgreSQL → exibir o dashboard e as análises. Todos os dados do repositório são fictícios.
 
 ## Tecnologias
 
@@ -28,6 +31,10 @@ Este repositório contém o front-end da aplicação, construído com dados simu
 - [Tailwind CSS 4](https://tailwindcss.com/)
 - [Chart.js](https://www.chartjs.org/) via [vue-chartjs](https://vue-chartjs.org/)
 - [Lucide Icons](https://lucide.dev/) (`lucide-vue-next`)
+- Java 21 + [Spring Boot](https://spring.io/projects/spring-boot) (Spring Security com JWT, Spring Data JPA, Flyway)
+- [PostgreSQL](https://www.postgresql.org/)
+- Python + [FastAPI](https://fastapi.tiangolo.com/), [pandas](https://pandas.pydata.org/) e [SciPy](https://scipy.org/)
+- Docker / Docker Compose
 
 ## Como executar
 
@@ -140,13 +147,14 @@ Frontend/            # Aplicação Vue + Vite
 └── src/
     ├── assets/          # Estilos globais, logos e imagens
     ├── components/       # Componentes reutilizáveis (Header, Sidebar, Topbar, Footer, cards)
-    │   └── charts/        # Wrappers de gráficos (Chart.js) — Donut, Bar, Area
-    ├── data/             # Dados simulados (mock) usados enquanto não há API
+    │   └── charts/        # Wrappers de gráficos (Chart.js) — Donut, Bar, Area, Scatter, BoxPlot
+    ├── data/             # Dados ilustrativos da prévia na página inicial (não usados na área interna)
     ├── layouts/          # Layouts de página (área interna com Sidebar + Topbar)
     ├── plugins/          # Configuração de bibliotecas (registro do Chart.js)
     ├── router/           # Definição das rotas da aplicação
     ├── utils/            # Funções utilitárias (formatação, exportação CSV)
     └── views/            # Telas da aplicação
+docs/                # Relatório e documentos das disciplinas
 ```
 
 ## Telas e rotas
@@ -154,66 +162,19 @@ Frontend/            # Aplicação Vue + Vite
 | Tela | Rota | Descrição |
 |---|---|---|
 | Home | `/` | Página pública de apresentação do produto |
-| Login | `/login` | Autenticação de acesso à área interna |
-| Dashboard (Visão Geral) | `/dashboard` | KPIs, insights estratégicos e gráficos da carteira |
-| Importação de Dados | `/importacao` | Upload de planilhas com validação e progresso |
-| Análises | `/analises` | Relatório de clientes com filtros, ordenação e exportação |
-| Clientes, Consultores, Segmentos, Serviços, Insights, Qualidade dos Dados, Configurações | — | Módulos previstos no menu, ainda em construção |
+| Login | `/login` | Autenticação do consultor (email e senha) |
+| Dashboard (Visão Geral) | `/dashboard` | KPIs, gráficos por segmento, nível e evolução das contratações, e insights |
+| Clientes | `/clientes` | Lista de clientes com filtros, detalhes e exportação CSV |
+| Consultores | `/consultores` | Consultores e indicadores da carteira de cada um |
+| Análises | `/analises` | Cálculos estatísticos da carteira (Python) |
+| Importação de Dados | `/importacao` (ou `/upload`) | Envio da planilha, erros por linha e histórico de envios |
+| Qualidade dos Dados | `/qualidade` | Resultado dos envios (telemetria) e limitações da base |
+| Configurações | `/configuracoes` | Nome e senha do consultor logado |
 
-# 📊 Data Lens
+## Documentação
 
-> Plataforma web moderna de análise e visualização de dados desenvolvida em equipa.
-
-## 🎯 Objetivo
-O **Data Lens** tem como proposta central facilitar a interpretação e a gestão de dados analíticos por meio de uma interface intuitiva, dashboards responsivos, visualização gráfica avançada e um back-end robusto em Java para o processamento das informações.
-
----
-
-## 🛠️ Tecnologias Utilizadas
-
-### **Front-end**
-* **Vue.js** (Framework progressivo para construção da interface)
-* **Tailwind CSS** (Estilização ágil, moderna e responsiva)
-* **Vite** (Build tool e ambiente de desenvolvimento rápido)
-
-### **Back-end & Dados**
-* **Java** (Lógica de negócios, API e processamento)
-* **Gestão de Dados** (Armazenamento de utilizadores, relatórios e ficheiros)
-
-### **Ferramentas de Desenvolvimento**
-* **VS Code** (Editor de código principal)
-* **Git & GitHub** (Controle de versão e colaboração em equipa)
-
----
-
-## 🚀 Funcionalidades da Plataforma
-
-* **Home / Apresentação:** Ecrã principal de boas-vindas e introdução às funcionalidades da ferramenta.
-* **Autenticação:** Sistema completo de **Login** e **Registo de Utilizador** seguro.
-* **Dashboard Principal:** Painel central com **cards informativos** e **gráficos simulados** para métricas rápidas.
-* **Upload de Ficheiros:** Área dedicada para envio e importação de datasets/documentos para análise.
-* **Módulo de Relatórios:** Geração e visualização detalhada de relatórios analíticos baseados nos dados processados.
-
----
-
-## 📦 Como Executar o Projeto Localmente
-
-Siga os passos abaixo para clonar e rodar o ambiente de desenvolvimento:
-
-### Pré-requisitos
-Certifique-se de ter instalado no seu sistema:
-* **Node.js** (versão 18+ recomendada) e npm/yarn
-* **JDK (Java Development Kit)** (versão 17 ou superior)
-* **Git**
-
-### 1. Clonar o Repositório
-```bash
-git clone https://github.com/bruninxsz/DataLens
-cd data-lens
-
-
-
-A autenticação e a importação de planilhas são simuladas nesta versão, já que a API ainda não está disponível.
+- [Relatório do projeto](docs/relatorio.md): testes feitos, limitações dos dados e melhorias futuras
+- [Relações Humanas e Cidadania](docs/relacoes-humanas.md): divisão de tarefas, confidencialidade e LGPD
 
 ## Equipe
 
