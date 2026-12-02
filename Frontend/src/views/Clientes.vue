@@ -112,7 +112,7 @@
             <h3 class="flex items-center gap-2 font-semibold text-slate-900"><ChartNoAxesColumn class="h-5 w-5 text-blue-700" /> Benchmark do segmento</h3>
             <p class="mt-5 text-xs font-medium text-slate-600">Faturamento anual comparado à média do segmento</p>
             <div class="mt-4 space-y-4">
-              <div><div class="mb-1.5 flex items-center justify-between gap-3 text-xs"><span class="truncate text-slate-600">{{ clienteSelecionado.nome }}</span><span class="shrink-0 font-semibold text-blue-700">{{ moeda(clienteSelecionado.faturamento) }}</span></div><div class="h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-blue-600" :style="{ width: larguraBenchmark(clienteSelecionado.faturamento) }"></div></div></div>
+              <div v-if="clienteSelecionado.faturamento != null"><div class="mb-1.5 flex items-center justify-between gap-3 text-xs"><span class="truncate text-slate-600">{{ clienteSelecionado.nome }}</span><span class="shrink-0 font-semibold text-blue-700">{{ moeda(clienteSelecionado.faturamento) }}</span></div><div class="h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-blue-600" :style="{ width: larguraBenchmark(clienteSelecionado.faturamento) }"></div></div></div>
               <div v-if="mediaSegmentoSelecionado !== null"><div class="mb-1.5 flex items-center justify-between gap-3 text-xs"><span class="truncate text-slate-600">Média de {{ clienteSelecionado.segmento }}</span><span class="shrink-0 font-medium text-slate-500">{{ moeda(mediaSegmentoSelecionado) }}</span></div><div class="h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-slate-300" :style="{ width: larguraBenchmark(mediaSegmentoSelecionado) }"></div></div></div>
             </div>
             <div v-if="mediaSegmentoSelecionado !== null && clienteSelecionado.faturamento != null" class="mt-6 border-t border-slate-100 pt-4"><p class="text-xs text-slate-500">Comparação com {{ quantidadeSegmentoSelecionado }} {{ quantidadeSegmentoSelecionado === 1 ? 'cliente do segmento' : 'clientes do segmento' }} na carteira</p><p class="mt-1 flex items-center gap-1.5 text-sm font-semibold" :class="variacaoSegmento >= 0 ? 'text-emerald-700' : 'text-rose-700'"><TrendingUp v-if="variacaoSegmento >= 0" class="h-4 w-4" /><span v-else>↓</span>{{ variacaoSegmento >= 0 ? '+' : '' }}{{ variacaoSegmento.toFixed(1) }}% em relação à média</p></div>
@@ -134,11 +134,11 @@ import { lerLinhasPorPagina } from '../utils/preferencias'
 
 const itensPorPagina = ref(lerLinhasPorPagina())
 const classeSelect = 'w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-600'
+// Faixas de faturamento = cortes do nível A/B/C definidos no Python (Data/app/padronizacao.py)
 const faixas = [
-  { id: 'ate50', rotulo: '< R$ 50M', min: 0, max: 50_000_000 },
-  { id: '50a100', rotulo: 'R$ 50M - R$ 100M', min: 50_000_000, max: 100_000_000 },
-  { id: '100a250', rotulo: 'R$ 100M - R$ 250M', min: 100_000_000, max: 250_000_000 },
-  { id: 'acima250', rotulo: '> R$ 250M', min: 250_000_000, max: Infinity }
+  { id: 'A', rotulo: '≥ R$ 150 mil', min: 150_000, max: Infinity },
+  { id: 'B', rotulo: 'R$ 70 mil – R$ 150 mil', min: 70_000, max: 150_000 },
+  { id: 'C', rotulo: '< R$ 70 mil', min: 0, max: 70_000 }
 ]
 const classeNivel = { A: 'bg-indigo-100 text-indigo-900', B: 'bg-indigo-100 text-indigo-900', C: 'bg-slate-200 text-slate-700' }
 const classeStatus = { ativo: 'text-emerald-600', oportunidade: 'text-blue-700', risco: 'text-rose-700' }
@@ -183,13 +183,12 @@ const segmentos = computed(() => [...new Set(clientes.value.map((cliente) => cli
 const temFiltro = computed(() => Object.values(filtros).some(Boolean))
 const clientesFiltrados = computed(() => clientes.value.filter((cliente) => {
   const termo = filtros.busca.toLocaleLowerCase('pt-BR')
-  const valor = Number(cliente.faturamento || 0)
   const faixa = faixas.find((item) => item.id === filtros.faixa)
   return (!termo || `${codigo(cliente)} ${cliente.nome}`.toLocaleLowerCase('pt-BR').includes(termo)) &&
     (!filtros.segmento || cliente.segmento === filtros.segmento) &&
     (!filtros.nivel || cliente.nivel === filtros.nivel) &&
     (!filtros.consultor || cliente.consultor === filtros.consultor) &&
-    (!faixa || (valor >= faixa.min && valor < faixa.max))
+    (!faixa || faixaDe(cliente.faturamento) === faixa)
 }).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')))
 const totalPaginas = computed(() => Math.max(1, Math.ceil(clientesFiltrados.value.length / itensPorPagina.value)))
 const clientesPagina = computed(() => clientesFiltrados.value.slice((pagina.value - 1) * itensPorPagina.value, pagina.value * itensPorPagina.value))
@@ -209,12 +208,17 @@ watch(totalPaginas, (total) => { if (pagina.value > total) pagina.value = total 
 function codigo(cliente) {
   return cliente.codigoCliente || `CLI-${String(cliente.idCliente).padStart(5, '0')}`
 }
+// Faixa do faturamento; sem faturamento não há faixa (não vira zero)
+function faixaDe(valor) {
+  if (valor == null) return null
+  return faixas.find((item) => Number(valor) >= item.min && Number(valor) < item.max) || null
+}
 function rotuloFaixa(valor) {
-  const faixa = faixas.find((item) => Number(valor || 0) >= item.min && Number(valor || 0) < item.max)
-  return faixa?.rotulo || '—'
+  return faixaDe(valor)?.rotulo || '—'
 }
 function moeda(valor) {
-  return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
+  if (valor == null) return '—'
+  return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
 }
 function larguraBenchmark(valor) {
   const faturamento = Number(valor || 0)
