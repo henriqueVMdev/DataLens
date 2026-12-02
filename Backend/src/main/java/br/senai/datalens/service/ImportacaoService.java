@@ -16,6 +16,8 @@ import br.senai.datalens.dto.ProblemaDTO;
 import br.senai.datalens.dto.RegistroPlanilhaDTO;
 import br.senai.datalens.dto.ResultadoProcessamentoDTO;
 import br.senai.datalens.dto.TelemetriaDTO;
+import br.senai.datalens.exception.ColunaObrigatoriaException;
+import br.senai.datalens.exception.ExcelInvalidoException;
 import br.senai.datalens.model.Consultor;
 import br.senai.datalens.model.Telemetria;
 import br.senai.datalens.repository.ConsultorRepository;
@@ -53,6 +55,7 @@ public class ImportacaoService {
 		String nomeArquivo = arquivo.getOriginalFilename();
 
 		ResultadoProcessamentoDTO resultado = processar(arquivo, responsavel, nomeArquivo);
+		recusarErroDeArquivo(resultado, responsavel, nomeArquivo);
 		List<ProblemaDTO> problemas = new ArrayList<>(resultado.problemas());
 		Map<String, Consultor> consultoresDaPlanilha = buscarConsultores(resultado.registros(), problemas);
 		if (!problemas.isEmpty()) {
@@ -71,14 +74,31 @@ public class ImportacaoService {
 	// barra arquivo vazio ou de formato não aceito antes de chamar o Python (o tamanho é limitado pelo Spring)
 	private void validarArquivo(MultipartFile arquivo) {
 		if (arquivo == null || arquivo.isEmpty()) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Envie um arquivo.");
+			throw new ExcelInvalidoException("Envie um arquivo.");
 		}
 		String nome = String.valueOf(arquivo.getOriginalFilename()).toLowerCase();
 		String extensao = nome.substring(nome.lastIndexOf('.') + 1);
 		if (!nome.contains(".") || !EXTENSOES.contains(extensao)) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-					"Formato não suportado. Envie um arquivo .xlsx, .xls ou .csv.");
+			throw new ExcelInvalidoException("Formato não suportado. Envie um arquivo .xlsx, .xls ou .csv.");
 		}
+	}
+
+	// problema sem linha = problema do arquivo inteiro: registra a falha e recusa a planilha com exceção.
+	// campo "arquivo" = ilegível/vazia; outro campo = coluna obrigatória ausente (é assim que o Python reporta)
+	private void recusarErroDeArquivo(ResultadoProcessamentoDTO resultado, Consultor responsavel, String nomeArquivo) {
+		List<ProblemaDTO> doArquivo = resultado.problemas().stream().filter(problema -> problema.linha() == null).toList();
+		if (doArquivo.isEmpty()) {
+			return;
+		}
+		registrar(responsavel, nomeArquivo, FALHA_VALIDACAO, resultado.registrosLidos(), doArquivo);
+		List<String> colunasFaltando = doArquivo.stream()
+				.filter(problema -> !"arquivo".equals(problema.campo()))
+				.map(ProblemaDTO::campo)
+				.toList();
+		if (!colunasFaltando.isEmpty()) {
+			throw new ColunaObrigatoriaException(colunasFaltando);
+		}
+		throw new ExcelInvalidoException(doArquivo.get(0).mensagem());
 	}
 
 	// chama o Python; se ele estiver fora do ar, registra a falha antes de devolver o erro

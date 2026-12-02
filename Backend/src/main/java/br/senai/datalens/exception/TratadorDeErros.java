@@ -45,6 +45,18 @@ public class TratadorDeErros extends ResponseEntityExceptionHandler {
 		return ResponseEntity.status(status).headers(headers).body(new ErroDTO(mensagem));
 	}
 
+	// planilha inválida ou sem coluna obrigatória: 400 com a mensagem da exceção
+	@ExceptionHandler({ ExcelInvalidoException.class, ColunaObrigatoriaException.class })
+	public ResponseEntity<ErroDTO> planilhaInvalida(RuntimeException erro) {
+		return ResponseEntity.badRequest().body(new ErroDTO(erro.getMessage()));
+	}
+
+	// código de cliente já cadastrado: 409
+	@ExceptionHandler(ClienteDuplicadoException.class)
+	public ResponseEntity<ErroDTO> clienteDuplicado(ClienteDuplicadoException erro) {
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErroDTO(erro.getMessage()));
+	}
+
 	// qualquer erro não previsto: registra no log e devolve mensagem genérica (não vaza detalhes)
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ErroDTO> erroInesperado(Exception erro) {
