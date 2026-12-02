@@ -9,6 +9,7 @@ public record InsightDTO(
 		Integer idInsight,
 		String tipo,
 		String descricao,
+		String resumo,
 		String tag,
 		Double valor,
 		LocalDateTime dataGeracao) {
@@ -19,6 +20,7 @@ public record InsightDTO(
 				insight.getIdInsight(),
 				insight.getTipo(),
 				insight.getDescricao(),
+				insight.gerarResumo(),
 				insight.getTag(),
 				insight.getValor(),
 				insight.getDataGeracao());

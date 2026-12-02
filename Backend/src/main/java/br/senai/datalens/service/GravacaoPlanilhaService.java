@@ -90,8 +90,7 @@ public class GravacaoPlanilhaService {
 	private void substituirInsights(List<InsightGeradoDTO> gerados, Map<String, Cliente> clientesPorCodigo) {
 		insights.deleteAllInBatch();
 		for (InsightGeradoDTO gerado : gerados) {
-			Insight insight = new Insight();
-			insight.setTipo(gerado.tipo());
+			Insight insight = Insight.criar(gerado.tipo());
 			insight.setTag(gerado.tag());
 			insight.setDescricao(gerado.descricao());
 			insight.setValor(gerado.valor());
