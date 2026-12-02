@@ -64,6 +64,18 @@ Feito com PostgreSQL em container, serviço Python e API rodando juntos:
 - cadastro, edição e exclusão de cliente pela API (201, 409 com código repetido, 400 com segmento inválido, 204 na exclusão);
 - CORS liberado só para a origem configurada.
 
+### Teste no navegador e layout responsivo
+
+Feito no Chrome com o sistema completo rodando:
+
+- login pelo formulário leva ao dashboard; senha errada mostra "Email ou senha inválidos.";
+- envio de `Data/planilha_exemplo.xlsx` pela tela de Importação: "Importação concluída · 7 registros processados";
+- seis telas abertas em duas larguras, desktop (1440 px) e celular (390 px): nenhuma gera rolagem horizontal na
+  página (no celular, as tabelas largas rolam dentro do próprio quadro) e o console não mostra erros.
+
+Prints em [`docs/prints/`](prints/): `desktop-*.png` e `celular-*.png` para Dashboard, Clientes, Análises,
+Importação, Qualidade dos Dados e Consultores.
+
 ## 3. Decisões técnicas
 
 ### Python como serviço HTTP, e não via `ProcessBuilder`
