@@ -16,6 +16,8 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import br.senai.datalens.dto.CarteiraAnaliseDTO;
+import br.senai.datalens.dto.ClientePadronizadoDTO;
+import br.senai.datalens.dto.ClienteRequestDTO;
 import br.senai.datalens.dto.ResultadoProcessamentoDTO;
 
 // Cliente HTTP do serviço Python: processa planilhas e calcula as estatísticas da carteira
@@ -49,6 +51,18 @@ public class ProcessamentoClient {
 				.retrieve()
 				.body(new ParameterizedTypeReference<Map<String, Object>>() {
 				}));
+	}
+
+	// POST /padronizar-cliente: aplica ao cadastro manual as mesmas regras do upload (segmento, faturamento, nível)
+	public ClientePadronizadoDTO padronizarCliente(ClienteRequestDTO dados) {
+		Map<String, String> corpo = Map.of("nome", dados.nome(), "segmento", dados.segmento(),
+				"faturamento", dados.faturamento());
+		return chamar(() -> http.post()
+				.uri("/padronizar-cliente")
+				.contentType(MediaType.APPLICATION_JSON)
+				.body(corpo)
+				.retrieve()
+				.body(ClientePadronizadoDTO.class));
 	}
 
 	// executa a chamada; serviço fora do ar ou com erro = 503

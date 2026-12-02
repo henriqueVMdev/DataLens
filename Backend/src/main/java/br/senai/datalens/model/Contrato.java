@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -44,8 +45,8 @@ public class Contrato {
 	@JoinColumn(name = "id_servico")
 	private Servico servico;
 
-	// alimenta: 1 contrato -> 0..* insights
-	@OneToMany(mappedBy = "contrato")
+	// alimenta: 1 contrato -> 0..* insights (excluir o contrato apaga os insights dele)
+	@OneToMany(mappedBy = "contrato", cascade = CascadeType.REMOVE)
 	private List<Insight> insights = new ArrayList<>();
 
 	// ativo = status ATIVO e hoje dentro do período do contrato (sem data de início conta como já iniciado)

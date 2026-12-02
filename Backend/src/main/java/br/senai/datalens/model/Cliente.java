@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -46,12 +47,12 @@ public class Cliente {
 	@JoinColumn(name = "id_consultor")
 	private Consultor consultor;
 
-	// firma: 1 cliente -> 0..* contratos
-	@OneToMany(mappedBy = "cliente")
+	// firma: 1 cliente -> 0..* contratos (excluir o cliente apaga os contratos dele)
+	@OneToMany(mappedBy = "cliente", cascade = CascadeType.REMOVE)
 	private List<Contrato> contratos = new ArrayList<>();
 
-	// origina: 1 cliente -> 0..* insights
-	@OneToMany(mappedBy = "cliente")
+	// origina: 1 cliente -> 0..* insights (excluir o cliente apaga os insights dele)
+	@OneToMany(mappedBy = "cliente", cascade = CascadeType.REMOVE)
 	private List<Insight> insights = new ArrayList<>();
 
 	// "risco" | "oportunidade" | "ativo": risco tem prioridade sobre oportunidade
