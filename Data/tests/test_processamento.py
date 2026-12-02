@@ -114,3 +114,30 @@ def test_endpoint_recebe_multipart():
 
     assert resposta.status_code == 200
     assert resposta.json()["registros"][0]["segmento"] == "Tecnologia"
+
+
+def test_padroniza_cliente_avulso_com_as_regras_do_upload():
+    from app.processamento import padronizar_cliente
+    # faixa "R$500k–R$2M" -> ponto médio 1.250.000 -> nível A; "IND." -> Indústria; nome só com espaços normalizados
+    resultado = padronizar_cliente({"nome": "  Metalúrgica   Andrade ", "segmento": "IND.", "faturamento": "R$500k–R$2M"})
+    assert resultado == {"valido": True, "nome": "Metalúrgica Andrade", "segmento": "Indústria",
+                         "faturamento": 1250000.0, "nivel": "A", "problemas": []}
+    assert padronizar_cliente({"nome": "Loja", "segmento": "Comércio", "faturamento": 80000})["nivel"] == "B"
+
+
+def test_cliente_avulso_invalido_lista_os_problemas():
+    from app.processamento import padronizar_cliente
+    resultado = padronizar_cliente({"nome": "", "segmento": "Industia", "faturamento": "muito"})
+    assert resultado["valido"] is False
+    assert [(p["campo"], p["mensagem"]) for p in resultado["problemas"]] == [
+        ("nome", "Campo obrigatório em branco."),
+        ("segmento", "Segmento não reconhecido."),
+        ("faturamento", "Valor de faturamento inválido."),
+    ]
+    assert resultado["problemas"][1]["valorSugerido"] == "Indústria"
+
+
+def test_endpoint_padronizar_cliente():
+    resposta = TestClient(app).post("/padronizar-cliente", json={"nome": "Loja", "segmento": "com", "faturamento": "45000"})
+    assert resposta.status_code == 200
+    assert resposta.json()["segmento"] == "Comércio" and resposta.json()["nivel"] == "C"
