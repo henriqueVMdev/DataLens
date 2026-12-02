@@ -17,7 +17,8 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-  // Em desenvolvimento, /api/... vai para a API Java (sem precisar de CORS); a API já responde em /api
+  // Em desenvolvimento, /api/... vai para a API Java, que já responde em /api.
+  // O proxy repassa a origem do navegador: a API libera http://localhost:5173 por padrão (CORS_ORIGENS no .env).
   server: {
     proxy: {
       '/api': 'http://localhost:8080',

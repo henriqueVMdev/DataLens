@@ -31,6 +31,7 @@ PostgreSQL → exibir o dashboard e as análises. Todos os dados do repositório
 - [Tailwind CSS 4](https://tailwindcss.com/)
 - [Chart.js](https://www.chartjs.org/) via [vue-chartjs](https://vue-chartjs.org/)
 - [Lucide Icons](https://lucide.dev/) (`lucide-vue-next`)
+- [axios](https://axios-http.com/) (chamadas à API)
 - Java 21 + [Spring Boot](https://spring.io/projects/spring-boot) (Spring Security com JWT, Spring Data JPA, Flyway)
 - [PostgreSQL](https://www.postgresql.org/)
 - Python + [FastAPI](https://fastapi.tiangolo.com/), [pandas](https://pandas.pydata.org/) e [SciPy](https://scipy.org/)

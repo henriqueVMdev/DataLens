@@ -1,6 +1,15 @@
-// Comunicação com a API Java. Em desenvolvimento o Vite redireciona /api para http://localhost:8080 (ver vite.config.js).
+// Comunicação com a API Java via axios. Em desenvolvimento o Vite redireciona /api para http://localhost:8080 (ver vite.config.js).
+import axios from 'axios'
+
 const BASE = '/api'
 const CHAVE_SESSAO = 'datalens:sessao'
+
+// Cliente HTTP: o corpo volta como texto e nenhum status vira exceção; tratarResposta decide o que é erro
+const api = axios.create({
+  baseURL: BASE,
+  transformResponse: (texto) => texto,
+  validateStatus: () => true
+})
 
 // Sessão salva no navegador: { token, idConsultor, nome } ou null
 export function lerSessao() {
@@ -48,38 +57,34 @@ export async function entrar(email, senha) {
 export async function requisitar(caminho, opcoes = {}) {
   let resposta
   try {
-    resposta = await fetch(BASE + caminho, {
-      ...opcoes,
+    resposta = await api.request({
+      url: caminho,
+      method: opcoes.method || 'GET',
+      data: opcoes.body,
       headers: { 'Content-Type': 'application/json', ...cabecalhoToken(), ...opcoes.headers }
     })
   } catch {
     throw new Error('Não foi possível conectar ao servidor.')
   }
-  return tratarResposta(resposta.status, await resposta.text(), caminho)
+  return tratarResposta(resposta.status, resposta.data, caminho)
 }
 
-// Envio de arquivo (multipart, campo "arquivo") com progresso; usa XMLHttpRequest porque o fetch não informa progresso
-export function enviarArquivo(caminho, arquivo, aoProgredir) {
-  return new Promise((resolver, rejeitar) => {
-    const dados = new FormData()
-    dados.append('arquivo', arquivo)
-
-    const xhr = new XMLHttpRequest()
-    xhr.open('POST', BASE + caminho)
-    Object.entries(cabecalhoToken()).forEach(([nome, valor]) => xhr.setRequestHeader(nome, valor))
-    xhr.upload.onprogress = (evento) => {
-      if (evento.lengthComputable) aoProgredir(Math.round((evento.loaded / evento.total) * 100))
-    }
-    xhr.onload = () => {
-      try {
-        resolver(tratarResposta(xhr.status, xhr.responseText, caminho))
-      } catch (erro) {
-        rejeitar(erro)
+// Envio de arquivo (multipart, campo "arquivo") informando o progresso do upload em %
+export async function enviarArquivo(caminho, arquivo, aoProgredir) {
+  const dados = new FormData()
+  dados.append('arquivo', arquivo)
+  let resposta
+  try {
+    resposta = await api.post(caminho, dados, {
+      headers: cabecalhoToken(),
+      onUploadProgress: (evento) => {
+        if (evento.total) aoProgredir(Math.round((evento.loaded / evento.total) * 100))
       }
-    }
-    xhr.onerror = () => rejeitar(new Error('Não foi possível conectar ao servidor.'))
-    xhr.send(dados)
-  })
+    })
+  } catch {
+    throw new Error('Não foi possível conectar ao servidor.')
+  }
+  return tratarResposta(resposta.status, resposta.data, caminho)
 }
 
 // Header Authorization com o token da sessão, se houver
