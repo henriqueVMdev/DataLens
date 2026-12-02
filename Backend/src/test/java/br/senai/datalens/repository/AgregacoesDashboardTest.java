@@ -202,8 +202,7 @@ class AgregacoesDashboardTest {
 
 	// insight de risco ligado ao cliente, ou da carteira toda se cliente for nulo
 	private void insight(Cliente cliente) {
-		Insight insight = new Insight();
-		insight.setTipo("risco");
+		Insight insight = Insight.criar("risco");
 		insight.setDescricao("insight de teste");
 		insight.setCliente(cliente);
 		insights.save(insight);

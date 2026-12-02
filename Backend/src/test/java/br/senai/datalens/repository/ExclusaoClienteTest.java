@@ -101,8 +101,7 @@ class ExclusaoClienteTest {
 	}
 
 	private static Insight insight(Cliente cliente, Contrato contrato) {
-		Insight insight = new Insight();
-		insight.setTipo("risco");
+		Insight insight = Insight.criar("risco");
 		insight.setDescricao("insight de teste");
 		insight.setCliente(cliente);
 		insight.setContrato(contrato);

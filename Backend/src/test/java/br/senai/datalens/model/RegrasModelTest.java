@@ -64,8 +64,7 @@ class RegrasModelTest {
 
 	// cria um insight só com o tipo
 	private static Insight insight(String tipo) {
-		Insight insight = new Insight();
-		insight.setTipo(tipo);
+		Insight insight = Insight.criar(tipo);
 		return insight;
 	}
 

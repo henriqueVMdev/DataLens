@@ -21,6 +21,7 @@ import br.senai.datalens.dto.RegistroPlanilhaDTO;
 import br.senai.datalens.dto.ServicoContratadoDTO;
 import br.senai.datalens.model.Cliente;
 import br.senai.datalens.model.Consultor;
+import br.senai.datalens.model.InsightOportunidade;
 import br.senai.datalens.repository.ClienteRepository;
 import br.senai.datalens.repository.ConsultorRepository;
 import br.senai.datalens.repository.ContratoRepository;
@@ -90,6 +91,7 @@ class GravacaoPlanilhaServiceTest {
 		gravacao.gravar(List.of(registro("200000", 'A', "Cloud")), List.of(doCliente), consultoresDaPlanilha);
 
 		assertThat(insights.findAll()).singleElement().satisfies(insight -> {
+			assertThat(insight).isInstanceOf(InsightOportunidade.class); // o banco devolve a subclasse pelo tipo
 			assertThat(insight.getDescricao()).isEqualTo("novo");
 			assertThat(insight.getCliente().getCodigoInterno()).isEqualTo("1001");
 		});
