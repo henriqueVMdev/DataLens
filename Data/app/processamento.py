@@ -66,6 +66,30 @@ def processar(conteudo: bytes, nome_arquivo: str) -> dict:
             "problemas": [], "insights": gerar_insights(clientes)}
 
 
+def padronizar_cliente(dados: dict) -> dict:
+    """Cadastro/edição manual de um cliente (CRUD do Java): aplica as mesmas regras do upload a nome,
+    segmento e faturamento (valor ou faixa) e calcula o nível. Campo em branco ou desconhecido vira problema."""
+    texto = {campo: limpar_texto(dados.get(campo)) for campo in ("nome", "segmento", "faturamento")}
+    problemas = [_problema(None, campo, "Campo obrigatório em branco.") for campo, valor in texto.items() if not valor]
+
+    segmento = None
+    if texto["segmento"]:
+        segmento, sugestao = padronizar_segmento(texto["segmento"])
+        if not segmento:
+            problemas.append(_problema(None, "segmento", "Segmento não reconhecido.", texto["segmento"], sugestao))
+
+    faturamento = None
+    if texto["faturamento"]:
+        faturamento = converter_faturamento(dados["faturamento"])
+        if faturamento is None:
+            problemas.append(_problema(None, "faturamento", "Valor de faturamento inválido.", texto["faturamento"]))
+
+    if problemas:
+        return {"valido": False, "problemas": problemas}
+    return {"valido": True, "nome": texto["nome"], "segmento": segmento, "faturamento": float(faturamento),
+            "nivel": calcular_nivel(faturamento), "problemas": []}
+
+
 def _ler(conteudo: bytes, extensao: str) -> pd.DataFrame:
     """Lê o arquivo como texto/valor bruto; células vazias viram None."""
     if extensao == "csv":
