@@ -1,8 +1,10 @@
 package br.senai.datalens.config;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -79,6 +81,17 @@ class SegurancaConfigTest {
 	void tokenFalsoDa401() throws Exception {
 		mvc.perform(get("/qualquer-rota").header("Authorization", "Bearer token.falso.qualquer"))
 				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void corsLiberaSoAOrigemConfigurada() throws Exception {
+		mvc.perform(options("/clientes").header("Origin", "http://localhost:5173")
+				.header("Access-Control-Request-Method", "DELETE"))
+				.andExpect(status().isOk())
+				.andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
+		mvc.perform(options("/clientes").header("Origin", "https://site-desconhecido.com")
+				.header("Access-Control-Request-Method", "GET"))
+				.andExpect(status().isForbidden());
 	}
 
 }
