@@ -39,6 +39,21 @@ class TratadorDeErrosTest {
 			throw new IllegalStateException("detalhe interno que não pode vazar");
 		}
 
+		@GetMapping("/excel-invalido")
+		void excelInvalido() {
+			throw new ExcelInvalidoException("A planilha não tem registros.");
+		}
+
+		@GetMapping("/coluna-faltando")
+		void colunaFaltando() {
+			throw new ColunaObrigatoriaException(java.util.List.of("segmento", "servicos"));
+		}
+
+		@GetMapping("/duplicado")
+		void duplicado() {
+			throw new ClienteDuplicadoException("1001");
+		}
+
 		@PostMapping("/validar")
 		void validar(@Valid @RequestBody Pedido pedido) {
 		}
@@ -82,6 +97,23 @@ class TratadorDeErrosTest {
 		mvc.perform(post("/validar").contentType(MediaType.APPLICATION_JSON).content("{quebrado"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.mensagem").value("Requisição inválida."));
+	}
+
+	@Test
+	void excecoesDaPlanilhaViram400() throws Exception {
+		mvc.perform(get("/excel-invalido"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.mensagem").value("A planilha não tem registros."));
+		mvc.perform(get("/coluna-faltando"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.mensagem").value("Coluna(s) obrigatória(s) ausente(s) na planilha: segmento, servicos."));
+	}
+
+	@Test
+	void clienteDuplicadoVira409() throws Exception {
+		mvc.perform(get("/duplicado"))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.mensagem").value("Já existe um cliente com o código 1001."));
 	}
 
 }

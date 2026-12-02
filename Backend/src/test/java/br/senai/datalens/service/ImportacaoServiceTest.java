@@ -26,6 +26,8 @@ import br.senai.datalens.dto.ProblemaDTO;
 import br.senai.datalens.dto.RegistroPlanilhaDTO;
 import br.senai.datalens.dto.ResultadoProcessamentoDTO;
 import br.senai.datalens.dto.ServicoContratadoDTO;
+import br.senai.datalens.exception.ColunaObrigatoriaException;
+import br.senai.datalens.exception.ExcelInvalidoException;
 import br.senai.datalens.model.Consultor;
 import br.senai.datalens.model.Telemetria;
 import br.senai.datalens.repository.ConsultorRepository;
@@ -104,6 +106,7 @@ class ImportacaoServiceTest {
 		MockMultipartFile pdf = new MockMultipartFile("arquivo", "carteira.pdf", null, new byte[] { 1 });
 
 		assertThatThrownBy(() -> importacao.importar(pdf, 1))
+				.isInstanceOf(ExcelInvalidoException.class)
 				.hasMessageContaining("Formato não suportado");
 		verify(processamento, never()).processar(any());
 	}
@@ -112,7 +115,35 @@ class ImportacaoServiceTest {
 	void arquivoVazioEErro() {
 		MockMultipartFile vazio = new MockMultipartFile("arquivo", "carteira.xlsx", null, new byte[0]);
 
-		assertThatThrownBy(() -> importacao.importar(vazio, 1)).hasMessageContaining("Envie um arquivo.");
+		assertThatThrownBy(() -> importacao.importar(vazio, 1))
+				.isInstanceOf(ExcelInvalidoException.class)
+				.hasMessageContaining("Envie um arquivo.");
+	}
+
+	@Test
+	void colunaFaltandoLancaExcecaoERegistraFalha() {
+		List<ProblemaDTO> faltando = List.of(
+				new ProblemaDTO(null, "segmento", "Coluna obrigatória ausente.", null, null),
+				new ProblemaDTO(null, "servicos", "Coluna obrigatória ausente.", null, null));
+		when(processamento.processar(PLANILHA)).thenReturn(resultado(false, List.of(), faltando));
+
+		assertThatThrownBy(() -> importacao.importar(PLANILHA, 1))
+				.isInstanceOfSatisfying(ColunaObrigatoriaException.class,
+						erro -> assertThat(erro.getColunas()).containsExactly("segmento", "servicos"));
+		verify(gravacao, never()).gravar(anyList(), anyList(), anyMap());
+		assertThat(telemetriaSalva().getStatus()).isEqualTo(ImportacaoService.FALHA_VALIDACAO);
+	}
+
+	@Test
+	void arquivoIlegivelLancaExcelInvalido() {
+		ProblemaDTO ilegivel = new ProblemaDTO(null, "arquivo",
+				"Não foi possível ler o arquivo. Verifique se ele não está corrompido.", null, null);
+		when(processamento.processar(PLANILHA)).thenReturn(resultado(false, List.of(), List.of(ilegivel)));
+
+		assertThatThrownBy(() -> importacao.importar(PLANILHA, 1))
+				.isInstanceOf(ExcelInvalidoException.class)
+				.hasMessage("Não foi possível ler o arquivo. Verifique se ele não está corrompido.");
+		assertThat(telemetriaSalva().getStatus()).isEqualTo(ImportacaoService.FALHA_VALIDACAO);
 	}
 
 	// pega a telemetria passada para o save
