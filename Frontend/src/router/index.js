@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import Home from '../views/Home.vue'
 import Login from '../views/Login.vue'
+import Clientes from '../views/Clientes.vue'
 import AppLayout from '../layouts/AppLayout.vue'
 import { lerSessao } from '../services/api'
 
@@ -26,7 +27,7 @@ const routes = [
         meta: { privada: true },
         children: [
             { path: 'dashboard', name: 'dashboard', component: () => import('../views/Dashboard.vue'), meta: { titulo: 'Dashboard' } },
-            { path: 'clientes', name: 'clientes', component: EmBreve, meta: { titulo: 'Clientes' } },
+            { path: 'clientes', name: 'clientes', component: Clientes, meta: { titulo: 'Clientes' } },
             { path: 'consultores', name: 'consultores', component: EmBreve, meta: { titulo: 'Consultores' } },
             { path: 'segmentos', name: 'segmentos', component: EmBreve, meta: { titulo: 'Segmentos' } },
             { path: 'servicos', name: 'servicos', component: EmBreve, meta: { titulo: 'Serviços' } },

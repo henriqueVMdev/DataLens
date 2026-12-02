@@ -71,6 +71,23 @@ cd ../Backend && set -a && . ./.env && set +a && ./mvnw spring-boot:run   # API 
 Com o front em `npm run dev`, as chamadas a `/api` vão para a API (proxy do Vite).
 Login de teste (consultores fictícios): `ana.souza@exemplo.com` / `datalens123`.
 
+#### Usar o PostgreSQL do Azure
+
+O backend já cria/atualiza as tabelas com Flyway ao iniciar. Para apontá-lo ao servidor Azure, copie `Backend/.env.example` para `Backend/.env` e preencha as variáveis com os dados do PostgreSQL:
+
+```dotenv
+DB_HOST=data-lens.postgres.database.azure.com
+DB_PORT=5432
+DB_NAME=postgres
+DB_USER=datalens
+DB_PASSWORD=<senha-do-usuario>
+DB_SSLMODE=require
+```
+
+Confirme `DB_NAME` no portal do Azure; `postgres` é apenas o banco padrão e pode não ser o banco que você criou. Use o ponto de extremidade e o logon do administrador exibidos na página do servidor. Não compartilhe nem versione o arquivo `.env`.
+
+No portal Azure, permita o IP público da máquina que executará a API nas regras de rede/firewall do servidor. Em seguida, inicie o serviço Python e a API localmente, carregando as variáveis do `.env` conforme o passo 2b acima. O `docker compose up -d --build` padrão usa o PostgreSQL local do Compose; para o Azure, execute a API fora desse Compose ou ajuste a configuração do serviço para apontar ao Azure.
+
 Testes: `./mvnw test` (Backend) e `.venv/bin/pytest` (Data).
 
 ### Cálculos estatísticos (Ciência de Dados)

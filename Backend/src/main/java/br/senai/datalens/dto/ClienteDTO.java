@@ -7,6 +7,7 @@ import br.senai.datalens.model.Cliente;
 // Cliente como a API devolve (tela de Análises)
 public record ClienteDTO(
 		Integer idCliente,
+		String codigoCliente,
 		String nome,
 		String segmento,
 		Character nivel,
@@ -19,6 +20,7 @@ public record ClienteDTO(
 	public static ClienteDTO de(Cliente cliente) {
 		return new ClienteDTO(
 				cliente.getIdCliente(),
+				cliente.getCodigoInterno(),
 				cliente.getNome(),
 				cliente.getSegmento(),
 				cliente.getNivel(),
