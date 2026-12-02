@@ -56,8 +56,8 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import {
-  LayoutDashboard, Users, BriefcaseBusiness, Shapes, Layers, ChartColumn,
-  Lightbulb, CloudUpload, ListChecks, Settings, LogOut, X
+  LayoutDashboard, Users, BriefcaseBusiness, ChartColumn,
+  CloudUpload, ListChecks, Settings, LogOut, X
 } from 'lucide-vue-next'
 import { lerSessao } from '../services/api'
 
@@ -81,10 +81,7 @@ const itens = [
   { nome: 'Visão Geral', rota: '/dashboard', icone: LayoutDashboard },
   { nome: 'Clientes', rota: '/clientes', icone: Users },
   { nome: 'Consultores', rota: '/consultores', icone: BriefcaseBusiness },
-  { nome: 'Segmentos', rota: '/segmentos', icone: Shapes },
-  { nome: 'Serviços', rota: '/servicos', icone: Layers },
   { nome: 'Análises', rota: '/analises', icone: ChartColumn },
-  { nome: 'Insights', rota: '/insights', icone: Lightbulb },
   { nome: 'Importação de Dados', rota: '/importacao', icone: CloudUpload },
   { nome: 'Qualidade dos Dados', rota: '/qualidade', icone: ListChecks },
   { nome: 'Configurações', rota: '/configuracoes', icone: Settings }

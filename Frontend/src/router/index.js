@@ -9,9 +9,6 @@ import Configuracoes from '../views/Configuracoes.vue'
 import AppLayout from '../layouts/AppLayout.vue'
 import { lerSessao } from '../services/api'
 
-// Telas da área interna ainda sem protótipo usam o placeholder "Em breve"
-const EmBreve = () => import('../views/EmBreve.vue')
-
 const routes = [
     {
         path: '/',
@@ -32,11 +29,8 @@ const routes = [
             { path: 'dashboard', name: 'dashboard', component: () => import('../views/Dashboard.vue'), meta: { titulo: 'Dashboard' } },
             { path: 'clientes', name: 'clientes', component: Clientes, meta: { titulo: 'Clientes' } },
             { path: 'consultores', name: 'consultores', component: Consultores, meta: { titulo: 'Consultores' } },
-            { path: 'segmentos', name: 'segmentos', component: EmBreve, meta: { titulo: 'Segmentos' } },
-            { path: 'servicos', name: 'servicos', component: EmBreve, meta: { titulo: 'Serviços' } },
             { path: 'analises', name: 'analises', component: () => import('../views/Analises.vue'), meta: { titulo: 'Análises' } },
-            { path: 'insights', name: 'insights', component: EmBreve, meta: { titulo: 'Insights' } },
-            { path: 'importacao', name: 'importacao', component: () => import('../views/Upload.vue'), meta: { titulo: 'Importação de Dados' } },
+            { path: 'importacao', alias: 'upload', name: 'importacao', component: () => import('../views/Upload.vue'), meta: { titulo: 'Importação de Dados' } },
             { path: 'qualidade', name: 'qualidade', component: QualidadeDados, meta: { titulo: 'Qualidade dos Dados' } },
             { path: 'configuracoes', name: 'configuracoes', component: Configuracoes, meta: { titulo: 'Configurações' } }
         ]
