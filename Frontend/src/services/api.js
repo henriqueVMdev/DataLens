@@ -20,6 +20,19 @@ export function encerrarSessao() {
   }
 }
 
+// Atualiza dados locais não sensíveis do consultor autenticado e avisa os componentes do layout.
+export function atualizarSessao(dados) {
+  try {
+    const sessao = lerSessao()
+    if (!sessao) return
+    const atualizada = { ...sessao, ...dados }
+    localStorage.setItem(CHAVE_SESSAO, JSON.stringify(atualizada))
+    window.dispatchEvent(new CustomEvent('datalens:perfil-atualizado', { detail: dados }))
+  } catch {
+    // A atualização no servidor continua válida mesmo quando o navegador bloqueia o armazenamento local.
+  }
+}
+
 // Login: guarda o token devolvido pela API para as próximas requisições
 export async function entrar(email, senha) {
   const sessao = await requisitar('/auth/login', { method: 'POST', body: JSON.stringify({ email, senha }) })
