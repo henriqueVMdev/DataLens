@@ -90,6 +90,33 @@ No portal Azure, permita o IP público da máquina que executará a API nas regr
 
 Testes: `./mvnw test` (Backend) e `.venv/bin/pytest` (Data).
 
+### Endpoints da API
+
+Todas as rotas ficam sob `/api` e, exceto o login, exigem `Authorization: Bearer <token>`.
+
+| Método | Rota | O que faz |
+|---|---|---|
+| POST | `/api/auth/login` | Login do consultor (devolve o token) |
+| POST | `/api/importacoes` | Upload da planilha (`multipart`, campo `arquivo`) |
+| GET | `/api/importacoes` | Últimos uploads (telemetria) |
+| GET | `/api/dashboard?consultor=ID` | KPIs, gráficos e insights |
+| GET | `/api/analises?consultor=ID` | Cálculos estatísticos (Python) |
+| GET | `/api/consultores` | Consultores com indicadores |
+| GET | `/api/clientes?consultor=ID` | Lista de clientes |
+| GET | `/api/clientes/{id}` | Um cliente (404 se não existir) |
+| POST | `/api/clientes` | Cria cliente: 201 (409 se o código já existe) |
+| PUT | `/api/clientes/{id}` | Atualiza cliente: 200 |
+| DELETE | `/api/clientes/{id}` | Exclui cliente com contratos e insights: 204 |
+
+Corpo do POST/PUT de cliente: `{"codigo", "nome", "segmento", "faturamento", "idConsultor"}`. O faturamento aceita valor
+ou faixa ("R$500k–R$2M"). Segmento e nível são definidos pelo Python com as mesmas regras do upload.
+
+Erros saem como `{"mensagem": "..."}` em português. Exceções próprias: `ExcelInvalidoException` (400, arquivo em formato
+errado, vazio ou ilegível), `ColunaObrigatoriaException` (400, coluna faltando na planilha) e `ClienteDuplicadoException`
+(409, código de cliente repetido).
+
+Front publicado: informe o domínio dele em `CORS_ORIGENS` (no `.env`), senão o navegador bloqueia as chamadas.
+
 ### Cálculos estatísticos (Ciência de Dados)
 
 A tela de Análises chama `GET /analises?consultor=ID` (filtro opcional). O Java lê a carteira do banco e envia ao Python
@@ -107,7 +134,7 @@ O que a base não permite calcular volta como `null` ou "não aplicado", nunca c
 ## Estrutura do projeto
 
 ```
-Backend/             # API em Java (Spring Boot): login, upload, dashboard e listagens
+Backend/             # API em Java (Spring Boot): login, upload, dashboard, análises e CRUD de clientes
 Data/                # Serviço Python (FastAPI + pandas + scipy): trata as planilhas e faz os cálculos estatísticos (+ planilha_exemplo.xlsx fictícia)
 Frontend/            # Aplicação Vue + Vite
 └── src/
