@@ -72,10 +72,53 @@
       </footer>
     </section>
 
-    <div v-if="clienteSelecionado" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4" @click.self="clienteSelecionado = null" @keydown.esc="clienteSelecionado = null">
-      <section class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl" role="dialog" aria-modal="true" :aria-label="`Detalhes de ${clienteSelecionado.nome}`">
-        <div class="flex items-start justify-between gap-4"><div><p class="font-mono text-xs text-slate-500">{{ codigo(clienteSelecionado) }}</p><h2 class="mt-1 text-xl font-bold">{{ clienteSelecionado.nome }}</h2></div><button class="rounded p-1 text-slate-500 hover:bg-slate-100" aria-label="Fechar detalhes" @click="clienteSelecionado = null"><X class="h-5 w-5" /></button></div>
-        <dl class="mt-5 grid grid-cols-2 gap-4 text-sm"><div><dt class="text-slate-500">Segmento</dt><dd class="mt-1 font-medium">{{ clienteSelecionado.segmento || '—' }}</dd></div><div><dt class="text-slate-500">Nível</dt><dd class="mt-1 font-medium">{{ clienteSelecionado.nivel || '—' }}</dd></div><div><dt class="text-slate-500">Faturamento</dt><dd class="mt-1 font-medium">{{ moeda(clienteSelecionado.faturamento) }}</dd></div><div><dt class="text-slate-500">Consultor</dt><dd class="mt-1 font-medium">{{ clienteSelecionado.consultor || '—' }}</dd></div><div><dt class="text-slate-500">Serviços contratados</dt><dd class="mt-1 font-medium">{{ clienteSelecionado.servicos }}</dd></div><div><dt class="text-slate-500">Status</dt><dd class="mt-1 font-medium">{{ textoStatus[clienteSelecionado.status] || 'Ativo' }}</dd></div></dl>
+    <div v-if="clienteSelecionado" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/50 p-3 sm:p-6" @click.self="fecharDetalhes" @keydown.esc.window="fecharDetalhes">
+      <section class="mx-auto my-2 w-full max-w-6xl overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-2xl sm:my-6" role="dialog" aria-modal="true" :aria-label="`Detalhes de ${clienteSelecionado.nome}`">
+        <header class="flex items-start justify-between gap-4 border-b border-slate-200 bg-white px-5 py-5 sm:px-7">
+          <div class="min-w-0">
+            <button class="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-blue-700" @click="fecharDetalhes"><ChevronLeft class="h-4 w-4" /> Voltar para Clientes</button>
+            <div class="flex flex-wrap items-center gap-3"><h2 class="break-words text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{{ clienteSelecionado.nome }}</h2><span :class="['rounded-full px-3 py-1 text-xs font-semibold', classeNivel[clienteSelecionado.nivel] || classeNivel.C]">Nível {{ clienteSelecionado.nivel || '—' }}</span></div>
+            <p class="mt-1 font-mono text-xs text-slate-500">{{ codigo(clienteSelecionado) }}</p>
+          </div>
+          <button class="shrink-0 rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900" aria-label="Fechar detalhes" @click="fecharDetalhes"><X class="h-5 w-5" /></button>
+        </header>
+
+        <div class="grid gap-4 p-4 sm:p-6 lg:grid-cols-[minmax(220px,0.85fr)_minmax(260px,1.25fr)_minmax(240px,1.1fr)]">
+          <section class="rounded-xl border border-slate-200 bg-white p-5">
+            <h3 class="flex items-center gap-2 font-semibold text-slate-900"><Building2 class="h-5 w-5 text-blue-700" /> Dados cadastrais</h3>
+            <dl class="mt-5 divide-y divide-slate-100 text-sm">
+              <div class="py-3"><dt class="text-xs text-slate-500">Código do cliente</dt><dd class="mt-1 font-mono text-slate-800">{{ codigo(clienteSelecionado) }}</dd></div>
+              <div class="py-3"><dt class="text-xs text-slate-500">Segmento de mercado</dt><dd class="mt-1 font-medium text-slate-900">{{ clienteSelecionado.segmento || 'Não informado' }}</dd></div>
+              <div class="py-3"><dt class="text-xs text-slate-500">Faturamento</dt><dd class="mt-1 text-lg font-semibold text-slate-900">{{ moeda(clienteSelecionado.faturamento) }}<span class="ml-1 text-xs font-normal text-slate-500">/ ano</span></dd></div>
+              <div class="py-3"><dt class="text-xs text-slate-500">Consultor responsável</dt><dd class="mt-1 font-medium text-slate-900">{{ clienteSelecionado.consultor || 'Não atribuído' }}</dd></div>
+            </dl>
+          </section>
+
+          <div class="flex flex-col gap-4">
+            <section class="rounded-xl border border-slate-200 bg-white p-5">
+              <div class="flex items-center justify-between gap-3"><h3 class="flex items-center gap-2 font-semibold text-slate-900"><BriefcaseBusiness class="h-5 w-5 text-blue-700" /> Serviços contratados</h3><span class="rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-600">{{ clienteSelecionado.servicos }} {{ clienteSelecionado.servicos === 1 ? 'contrato' : 'contratos' }}</span></div>
+              <div class="mt-5 flex items-end gap-3"><span class="text-4xl font-semibold tracking-tight text-slate-900">{{ clienteSelecionado.servicos }}</span><span class="pb-1 text-sm text-slate-500">serviços contratados</span></div>
+              <p class="mt-3 text-xs leading-5 text-slate-500">Total de contratos associados ao cliente.</p>
+            </section>
+
+            <section class="rounded-xl border border-slate-200 bg-white p-5">
+              <h3 class="flex items-center gap-2 font-semibold text-slate-900"><CircleAlert class="h-5 w-5 text-blue-700" /> Sinal da carteira</h3>
+              <span :class="['mt-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium', classeStatusFundo[clienteSelecionado.status] || classeStatusFundo.ativo]"><span class="h-2 w-2 rounded-full bg-current"></span>{{ textoStatus[clienteSelecionado.status] || 'Ativo' }}</span>
+              <p class="mt-3 text-sm leading-5 text-slate-600">{{ descricaoStatus(clienteSelecionado.status) }}</p>
+            </section>
+          </div>
+
+          <section class="rounded-xl border border-slate-200 bg-white p-5">
+            <h3 class="flex items-center gap-2 font-semibold text-slate-900"><ChartNoAxesColumn class="h-5 w-5 text-blue-700" /> Benchmark do segmento</h3>
+            <p class="mt-5 text-xs font-medium text-slate-600">Faturamento anual comparado à média do segmento</p>
+            <div class="mt-4 space-y-4">
+              <div><div class="mb-1.5 flex items-center justify-between gap-3 text-xs"><span class="truncate text-slate-600">{{ clienteSelecionado.nome }}</span><span class="shrink-0 font-semibold text-blue-700">{{ moeda(clienteSelecionado.faturamento) }}</span></div><div class="h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-blue-600" :style="{ width: larguraBenchmark(clienteSelecionado.faturamento) }"></div></div></div>
+              <div v-if="mediaSegmentoSelecionado !== null"><div class="mb-1.5 flex items-center justify-between gap-3 text-xs"><span class="truncate text-slate-600">Média de {{ clienteSelecionado.segmento }}</span><span class="shrink-0 font-medium text-slate-500">{{ moeda(mediaSegmentoSelecionado) }}</span></div><div class="h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-slate-300" :style="{ width: larguraBenchmark(mediaSegmentoSelecionado) }"></div></div></div>
+            </div>
+            <div v-if="mediaSegmentoSelecionado !== null && clienteSelecionado.faturamento != null" class="mt-6 border-t border-slate-100 pt-4"><p class="text-xs text-slate-500">Comparação com {{ quantidadeSegmentoSelecionado }} {{ quantidadeSegmentoSelecionado === 1 ? 'cliente do segmento' : 'clientes do segmento' }} na carteira</p><p class="mt-1 flex items-center gap-1.5 text-sm font-semibold" :class="variacaoSegmento >= 0 ? 'text-emerald-700' : 'text-rose-700'"><TrendingUp v-if="variacaoSegmento >= 0" class="h-4 w-4" /><span v-else>↓</span>{{ variacaoSegmento >= 0 ? '+' : '' }}{{ variacaoSegmento.toFixed(1) }}% em relação à média</p></div>
+            <p v-else class="mt-6 border-t border-slate-100 pt-4 text-sm text-slate-500">Sem dados suficientes para comparar o faturamento neste segmento.</p>
+          </section>
+        </div>
       </section>
     </div>
   </section>
@@ -83,12 +126,13 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { ChevronLeft, ChevronRight, Download, Eye, Search, X } from 'lucide-vue-next'
+import { Building2, BriefcaseBusiness, ChartNoAxesColumn, ChevronLeft, ChevronRight, CircleAlert, Download, Eye, Search, TrendingUp, X } from 'lucide-vue-next'
 import { requisitar } from '../services/api'
 import { exportarCSV } from '../utils/exportarCSV'
 import { formatarNumero, iniciais } from '../utils/formatar'
+import { lerLinhasPorPagina } from '../utils/preferencias'
 
-const ITENS_POR_PAGINA = 10
+const itensPorPagina = ref(lerLinhasPorPagina())
 const classeSelect = 'w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-600'
 const faixas = [
   { id: 'ate50', rotulo: '< R$ 50M', min: 0, max: 50_000_000 },
@@ -98,6 +142,7 @@ const faixas = [
 ]
 const classeNivel = { A: 'bg-indigo-100 text-indigo-900', B: 'bg-indigo-100 text-indigo-900', C: 'bg-slate-200 text-slate-700' }
 const classeStatus = { ativo: 'text-emerald-600', oportunidade: 'text-blue-700', risco: 'text-rose-700' }
+const classeStatusFundo = { ativo: 'bg-emerald-50 text-emerald-700', oportunidade: 'bg-blue-50 text-blue-700', risco: 'bg-rose-50 text-rose-700' }
 const textoStatus = { ativo: 'Ativo', oportunidade: 'Oportunidade', risco: 'Em risco' }
 const coresAvatar = ['bg-slate-900 text-white', 'bg-blue-600 text-white', 'bg-slate-200 text-slate-700', 'bg-indigo-700 text-white']
 const clientes = ref([])
@@ -107,6 +152,20 @@ const carregando = ref(true)
 const pagina = ref(1)
 const clienteSelecionado = ref(null)
 const filtros = reactive({ busca: '', segmento: '', nivel: '', consultor: '', faixa: '' })
+const clientesDoSegmentoSelecionado = computed(() => {
+  if (!clienteSelecionado.value?.segmento) return []
+  return clientes.value.filter((cliente) => cliente.segmento === clienteSelecionado.value.segmento && cliente.faturamento != null)
+})
+const quantidadeSegmentoSelecionado = computed(() => clientesDoSegmentoSelecionado.value.length)
+const mediaSegmentoSelecionado = computed(() => {
+  const valores = clientesDoSegmentoSelecionado.value.map((cliente) => Number(cliente.faturamento)).filter(Number.isFinite)
+  return valores.length ? valores.reduce((total, valor) => total + valor, 0) / valores.length : null
+})
+const variacaoSegmento = computed(() => {
+  const faturamento = Number(clienteSelecionado.value?.faturamento)
+  if (mediaSegmentoSelecionado.value === null || !Number.isFinite(faturamento) || mediaSegmentoSelecionado.value === 0) return 0
+  return ((faturamento - mediaSegmentoSelecionado.value) / mediaSegmentoSelecionado.value) * 100
+})
 
 onMounted(async () => {
   try {
@@ -132,10 +191,10 @@ const clientesFiltrados = computed(() => clientes.value.filter((cliente) => {
     (!filtros.consultor || cliente.consultor === filtros.consultor) &&
     (!faixa || (valor >= faixa.min && valor < faixa.max))
 }).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')))
-const totalPaginas = computed(() => Math.max(1, Math.ceil(clientesFiltrados.value.length / ITENS_POR_PAGINA)))
-const clientesPagina = computed(() => clientesFiltrados.value.slice((pagina.value - 1) * ITENS_POR_PAGINA, pagina.value * ITENS_POR_PAGINA))
-const inicioExibicao = computed(() => clientesFiltrados.value.length ? (pagina.value - 1) * ITENS_POR_PAGINA + 1 : 0)
-const fimExibicao = computed(() => Math.min(pagina.value * ITENS_POR_PAGINA, clientesFiltrados.value.length))
+const totalPaginas = computed(() => Math.max(1, Math.ceil(clientesFiltrados.value.length / itensPorPagina.value)))
+const clientesPagina = computed(() => clientesFiltrados.value.slice((pagina.value - 1) * itensPorPagina.value, pagina.value * itensPorPagina.value))
+const inicioExibicao = computed(() => clientesFiltrados.value.length ? (pagina.value - 1) * itensPorPagina.value + 1 : 0)
+const fimExibicao = computed(() => Math.min(pagina.value * itensPorPagina.value, clientesFiltrados.value.length))
 const paginasVisiveis = computed(() => {
   if (totalPaginas.value <= 5) return Array.from({ length: totalPaginas.value }, (_, index) => index + 1)
   const inicio = Math.max(1, Math.min(pagina.value - 1, totalPaginas.value - 4))
@@ -156,6 +215,19 @@ function rotuloFaixa(valor) {
 }
 function moeda(valor) {
   return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
+}
+function larguraBenchmark(valor) {
+  const faturamento = Number(valor || 0)
+  const maiorValor = Math.max(Number(clienteSelecionado.value?.faturamento || 0), Number(mediaSegmentoSelecionado.value || 0))
+  return `${maiorValor > 0 ? Math.max(6, (faturamento / maiorValor) * 100) : 6}%`
+}
+function descricaoStatus(status) {
+  if (status === 'risco') return 'Há um sinal de risco registrado para este cliente.'
+  if (status === 'oportunidade') return 'Há uma oportunidade registrada para este cliente.'
+  return 'Nenhum sinal de risco ou oportunidade está registrado para este cliente.'
+}
+function fecharDetalhes() {
+  clienteSelecionado.value = null
 }
 function avatar(nome) {
   const codigoCor = [...nome].reduce((soma, caractere) => soma + caractere.charCodeAt(0), 0)

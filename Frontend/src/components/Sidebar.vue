@@ -41,7 +41,7 @@
     <!-- Usuário -->
     <div class="mx-3 mt-4 border-t border-slate-700/70 px-3 py-5 flex flex-col gap-4">
       <div>
-        <p class="text-sm font-semibold text-white">{{ sessao?.nome ?? 'Usuário DataLens' }}</p>
+        <p class="text-sm font-semibold text-white">{{ nome }}</p>
         <p class="text-xs text-slate-400">Consultor</p>
       </div>
 
@@ -54,6 +54,7 @@
 </template>
 
 <script setup>
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   LayoutDashboard, Users, BriefcaseBusiness, Shapes, Layers, ChartColumn,
   Lightbulb, CloudUpload, ListChecks, Settings, LogOut, X
@@ -67,7 +68,14 @@ defineProps({
 const emit = defineEmits(['fechar'])
 
 // consultor logado (nome exibido no rodapé do menu)
-const sessao = lerSessao()
+const nome = ref(lerSessao()?.nome ?? 'Usuário DataLens')
+
+function atualizarNome(evento) {
+  if (evento.detail?.nome) nome.value = evento.detail.nome
+}
+
+onMounted(() => window.addEventListener('datalens:perfil-atualizado', atualizarNome))
+onBeforeUnmount(() => window.removeEventListener('datalens:perfil-atualizado', atualizarNome))
 
 const itens = [
   { nome: 'Visão Geral', rota: '/dashboard', icone: LayoutDashboard },

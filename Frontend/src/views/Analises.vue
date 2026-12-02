@@ -178,8 +178,9 @@ import EstatisticasCarteira from '../components/EstatisticasCarteira.vue'
 import { requisitar } from '../services/api'
 import { formatarMoeda, formatarNumero } from '../utils/formatar'
 import { exportarCSV } from '../utils/exportarCSV'
+import { lerLinhasPorPagina } from '../utils/preferencias'
 
-const ITENS_POR_PAGINA = 8
+const itensPorPagina = ref(lerLinhasPorPagina())
 
 const classeSelect = 'rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500'
 const classeBotaoPagina = 'rounded-md border border-slate-300 px-3 py-1.5 font-medium hover:bg-slate-50 disabled:opacity-40 disabled:hover:bg-transparent'
@@ -266,10 +267,10 @@ const faturamentoTotal = computed(() => clientesFiltrados.value.reduce((soma, cl
 const ticketMedio = computed(() => clientesFiltrados.value.length ? faturamentoTotal.value / clientesFiltrados.value.length : 0)
 const totalEmRisco = computed(() => clientesFiltrados.value.filter((cliente) => cliente.status === 'risco').length)
 
-const totalPaginas = computed(() => Math.max(1, Math.ceil(clientesFiltrados.value.length / ITENS_POR_PAGINA)))
+const totalPaginas = computed(() => Math.max(1, Math.ceil(clientesFiltrados.value.length / itensPorPagina.value)))
 const clientesPagina = computed(() => {
-  const inicio = (pagina.value - 1) * ITENS_POR_PAGINA
-  return clientesFiltrados.value.slice(inicio, inicio + ITENS_POR_PAGINA)
+  const inicio = (pagina.value - 1) * itensPorPagina.value
+  return clientesFiltrados.value.slice(inicio, inicio + itensPorPagina.value)
 })
 
 // Volta para a primeira página sempre que o resultado mudar
