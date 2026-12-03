@@ -1,0 +1,45 @@
+# Blueprint do Render: cria os dois serviços Docker do DataLens (Python e API Java) a partir deste repositório.
+# Uso: painel do Render > New > Blueprint > escolher o repositório. Passo a passo completo em docs/deploy.md.
+# Variáveis com "sync: false" são pedidas no painel na criação: os valores nunca entram no Git.
+services:
+  # Serviço Python (FastAPI): padroniza a planilha e faz as análises. O Render injeta PORT.
+  - type: web
+    name: datalens-processamento
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerContext: ./Data
+    dockerfilePath: ./Data/Dockerfile
+    healthCheckPath: /saude
+
+  # API Java (Spring Boot): login, upload, dashboard. Rotas sob /api. O Render injeta PORT.
+  - type: web
+    name: datalens-api
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerContext: ./Backend
+    dockerfilePath: ./Backend/Dockerfile
+    healthCheckPath: /api/saude
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      # o Render gera um valor aleatório (256 bits), que atende ao mínimo de 32 caracteres
+      - key: JWT_SEGREDO
+        generateValue: true
+      # URL pública do serviço Python, sem barra no final (ex.: https://datalens-processamento.onrender.com)
+      - key: PROCESSAMENTO_URL
+        sync: false
+      # domínio da Vercel, sem barra no final (ex.: https://datalens.vercel.app)
+      - key: CORS_ORIGENS
+        sync: false
