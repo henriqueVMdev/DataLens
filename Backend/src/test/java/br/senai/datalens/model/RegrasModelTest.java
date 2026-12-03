@@ -24,7 +24,20 @@ class RegrasModelTest {
 		assertEquals("risco", cliente.status());
 	}
 
-	// meta e ticket médio consideram só contratos ativos
+	// ticket médio = faturamento médio dos clientes da carteira; cliente sem faturamento fica de fora
+	@Test
+	void ticketMedioEOFaturamentoMedioDaCarteira() {
+		Consultor consultor = new Consultor();
+		for (String faturamento : new String[] { "100000", "50000", null }) {
+			Cliente cliente = new Cliente();
+			cliente.setFaturamento(faturamento == null ? null : new BigDecimal(faturamento));
+			consultor.getCarteira().add(cliente);
+		}
+
+		assertEquals(new BigDecimal("75000.00"), consultor.ticketMedio());
+	}
+
+	// a meta considera só contratos ativos
 	@Test
 	void situacaoMetaUsaContratosAtivos() {
 		Consultor consultor = new Consultor();
@@ -35,7 +48,6 @@ class RegrasModelTest {
 		cliente.getContratos().add(contrato("9999", "CANCELADO"));
 
 		assertEquals(1, consultor.clientesAtivos());
-		assertEquals(new BigDecimal("500.00"), consultor.ticketMedio());
 
 		consultor.setMeta(new BigDecimal("900"));
 		assertEquals("acima", consultor.situacaoMeta());

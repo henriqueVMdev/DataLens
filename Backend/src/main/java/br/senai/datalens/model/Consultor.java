@@ -67,9 +67,12 @@ public class Consultor {
 				.count();
 	}
 
-	// valor médio dos contratos ativos da carteira; null = nenhum contrato com valor (não inventa zero)
+	// faturamento médio dos clientes da carteira; null = nenhum cliente com faturamento (não inventa zero)
 	public BigDecimal ticketMedio() {
-		List<BigDecimal> valores = valoresAtivos();
+		List<BigDecimal> valores = carteira.stream()
+				.map(Cliente::getFaturamento)
+				.filter(Objects::nonNull)
+				.toList();
 		if (valores.isEmpty()) return null;
 		return soma(valores).divide(BigDecimal.valueOf(valores.size()), 2, RoundingMode.HALF_UP);
 	}
