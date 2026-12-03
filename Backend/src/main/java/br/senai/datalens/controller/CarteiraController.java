@@ -33,7 +33,7 @@ public class CarteiraController {
 		return carteira.listarConsultores();
 	}
 
-	// POST /consultores: cria um consultor; a rota exige JWT pela configuraÃ§Ã£o de seguranÃ§a da API.
+	// POST /consultores: cria um consultor; a rota exige JWT pela configuração de segurança da API.
 	@PostMapping("/consultores")
 	public ResponseEntity<ConsultorDTO> cadastrar(@Valid @RequestBody ConsultorRequestDTO dados) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(cadastro.cadastrar(dados));
