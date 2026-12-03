@@ -1,6 +1,6 @@
 # PROGRESS - DataLens
 
-Última atualização: 03/12/2026 · por Enzo Alves Turcovic · branch `feat/finalizacao-deploy` mergeada na `main` pelo PR #2 (merge `b4271ac`)
+Última atualização: 03/12/2026 · por Enzo Alves Turcovic · `docs/relacoes-humanas.md` preenchido, direto na `main` (depois do PR #2, merge `b4271ac`)
 
 ## Como usar este arquivo
 
@@ -69,16 +69,16 @@ Ainda não publicado. Passo a passo em [`docs/deploy.md`](docs/deploy.md). Depoi
 - [x] [`docs/relatorio.md`](docs/relatorio.md): testes, decisões, limitações e melhorias
 - [x] [`docs/computacao-nuvem.md`](docs/computacao-nuvem.md) (desejável: nuvem)
 - [x] [`docs/automacao-industrial.md`](docs/automacao-industrial.md) (desejável: automação)
-- [ ] [`docs/relacoes-humanas.md`](docs/relacoes-humanas.md): papéis, responsáveis e prazos ainda `[A PREENCHER]` (crítico: divisão de tarefas)
+- [x] [`docs/relacoes-humanas.md`](docs/relacoes-humanas.md): papéis, Kanban no Jira, tickets da Sprint 2 e divisão de
+  tarefas conferida no histórico do Git (crítico: divisão de tarefas)
+- [ ] Link de visualização do Jira no `docs/relacoes-humanas.md`: ainda `<COLAR LINK DE VISUALIZAÇÃO>`
 
 ## Pendências que só humanos resolvem
 
 - Criar as contas e os serviços: Neon, Render (2 serviços) e Vercel, seguindo `docs/deploy.md`.
 - Ajustar `CORS_ORIGENS` no Render com o domínio da Vercel e preencher os links acima e no README.
 - Abrir os links de saúde uns 5 minutos antes da apresentação (o Render gratuito dorme).
-- Preencher papéis, responsáveis, prazos, status e o link do Kanban em `docs/relacoes-humanas.md`.
-- Confirmar se **Gabrielle Júlia Andrade da Silva** (listada na correção da Sprint 1) faz parte da equipe; se sim,
-  incluir no README e em `docs/relacoes-humanas.md`.
+- Colar o link de visualização do Jira em `docs/relacoes-humanas.md`.
 
 ## Como rodar localmente
 
@@ -112,3 +112,6 @@ Só nomes. Valores ficam no `.env` local (não versionado) ou no painel do prove
 - 03/12/2026 · Enzo Alves Turcovic · merge de `origin/main` (`de03c66`, cadastro de consultores e Home) na branch
   `feat/finalizacao-deploy`, commit `714ccfd`, sem conflitos. Corrigida a acentuação de um comentário no
   `CarteiraController`. Testes: Java 62/62, Python 44/44, build ok; cadastro de consultores testado no Chrome.
+- 03/12/2026 · Enzo Alves Turcovic · `main`: `docs/relacoes-humanas.md` preenchido (papéis, Jira, tickets da Sprint 2,
+  Sprints 3 e 4 fora do Jira com o histórico de commits como evidência, divisão de tarefas conferida no `git log`).
+  Gabrielle trancou o curso e não entra na equipe. Falta só o link do Jira.
