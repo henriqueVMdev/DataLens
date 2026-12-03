@@ -33,9 +33,7 @@ const routes = [
             { path: 'importacao', alias: 'upload', name: 'importacao', component: () => import('../views/Upload.vue'), meta: { titulo: 'Importação de Dados' } },
             { path: 'segmentos', name: 'segmentos', component: () => import('../views/Segmentos.vue'), meta: { titulo: 'Segmentos' } },
             { path: 'servicos', name: 'servicos', component: () => import('../views/Servicos.vue'), meta: { titulo: 'Serviços' } },
-            { path: 'analises', name: 'analises', component: () => import('../views/Analises.vue'), meta: { titulo: 'Análises' } },
             { path: 'insights', name: 'insights', component: () => import('../views/Insights.vue'), meta: { titulo: 'Insights' } },
-            { path: 'importacao', name: 'importacao', component: () => import('../views/Upload.vue'), meta: { titulo: 'Importação de Dados' } },
             { path: 'qualidade', name: 'qualidade', component: QualidadeDados, meta: { titulo: 'Qualidade dos Dados' } },
             { path: 'configuracoes', name: 'configuracoes', component: Configuracoes, meta: { titulo: 'Configurações' } }
         ]

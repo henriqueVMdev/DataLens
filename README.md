@@ -79,6 +79,17 @@ cd ../Backend && set -a && . ./.env && set +a && ./mvnw spring-boot:run   # API 
 Com o front em `npm run dev`, as chamadas a `/api` vão para a API (proxy do Vite).
 Login de teste (consultores fictícios): `ana.souza@exemplo.com` / `datalens123`.
 
+No Windows, o arquivo `.env` não é carregado automaticamente ao executar o Maven. Para iniciar a API local com as
+variáveis do arquivo, use `Backend/run-local.ps1` no PowerShell. Para rodar o processamento fora do Docker, abra outro
+PowerShell e execute:
+
+```powershell
+cd Data
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
+```
+
 #### Usar o PostgreSQL do Azure
 
 O backend já cria/atualiza as tabelas com Flyway ao iniciar. Para apontá-lo ao servidor Azure, copie `Backend/.env.example` para `Backend/.env` e preencha as variáveis com os dados do PostgreSQL:
@@ -167,7 +178,10 @@ docs/                # Relatório e documentos das disciplinas
 | Dashboard (Visão Geral) | `/dashboard` | KPIs, gráficos por segmento, nível e evolução das contratações, e insights |
 | Clientes | `/clientes` | Lista de clientes com filtros, detalhes e exportação CSV |
 | Consultores | `/consultores` | Consultores e indicadores da carteira de cada um |
+| Segmentos | `/segmentos` | Distribuição de clientes, participação e faturamento médio informado por segmento |
+| Serviços | `/servicos` | Serviços registrados nos contratos e frequência de contratação |
 | Análises | `/analises` | Cálculos estatísticos da carteira (Python) |
+| Insights | `/insights` | Riscos e oportunidades gerados durante a importação |
 | Importação de Dados | `/importacao` (ou `/upload`) | Envio da planilha, erros por linha e histórico de envios |
 | Qualidade dos Dados | `/qualidade` | Resultado dos envios (telemetria) e limitações da base |
 | Configurações | `/configuracoes` | Nome e senha do consultor logado |

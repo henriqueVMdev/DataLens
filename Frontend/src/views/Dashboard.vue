@@ -107,8 +107,8 @@
       <div class="lg:col-span-3 bg-white rounded-xl border border-slate-200 shadow-sm p-6 flex flex-col gap-6">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-bold">Clientes por Segmento</h2>
-          <router-link to="/analises" class="flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline">
-            Ver análise <ArrowRight class="w-4 h-4" />
+          <router-link to="/segmentos" class="flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline">
+            Ver segmentos <ArrowRight class="w-4 h-4" />
           </router-link>
         </div>
 
