@@ -1,6 +1,6 @@
 # PROGRESS - DataLens
 
-Última atualização: 03/12/2026 · por Enzo Alves Turcovic · sistema publicado (Vercel e Render), links no README, direto na `main`
+Última atualização: 03/12/2026 · por Enzo Alves Turcovic · ajustes finais do front, ticket médio e tag `v1.0-final`, direto na `main`
 
 ## Como usar este arquivo
 
@@ -15,7 +15,7 @@ Publicado em 03/12/2026. Passo a passo em [`docs/deploy.md`](docs/deploy.md); os
 - Front (Vercel): https://datalens-azure.vercel.app
 - API Java (Render): https://datalens-api-wmh6.onrender.com/api (saúde: `/api/saude`)
 - Python (Render): https://datalens-processamento.onrender.com (saúde: `/saude`, docs: `/docs`)
-- Banco: [A PREENCHER: provedor e região, sem senha]
+- Banco: PostgreSQL no Neon (AWS US East 1)
 - Login da demo: `ana.souza@exemplo.com` / `datalens123` (consultor fictício do seed)
 
 ## Status por parte
@@ -30,6 +30,9 @@ Publicado em 03/12/2026. Passo a passo em [`docs/deploy.md`](docs/deploy.md); os
 - [x] Rotas privadas protegidas por guard; alias `/relatorios` para Análises (pedido da Sprint 2)
 - [x] Pinia: `stores/sessao.js` (token, id, nome; login, sair, atualizar) e `stores/upload.js` (aulas 7 e 9)
 - [x] `VITE_API_URL` para apontar à API publicada; `vercel.json` com rewrite de SPA (F5 não dá 404)
+- [x] Ajustes visuais de 03/12/2026: menu lateral na altura toda da tela, selo de nível de Clientes numa linha (estilo de
+  Análises), "Consultor" sem o id em Configurações, títulos iguais ao menu ("Visão Geral", "Importação de Dados"),
+  topo sem a busca e o sino que não funcionavam, sem a coluna de situação da meta (testado no site publicado)
 - [x] `npm run build` sem erros
 
 ### Back-end
@@ -41,7 +44,11 @@ Publicado em 03/12/2026. Passo a passo em [`docs/deploy.md`](docs/deploy.md); os
 - [x] Exceções próprias com mensagens em português; CORS por `CORS_ORIGENS`
 - [x] `GET /api/saude` público, com teste
 - [x] Porta lida de `PORT` (Render); heap da JVM ajustado ao plano gratuito
-- [x] 62 testes passando (`./mvnw test`, H2 em memória)
+- [x] Ticket médio do consultor = faturamento médio dos clientes da carteira (antes dependia do valor do contrato,
+  que a planilha não traz, e ficava sempre vazio); conferido no site publicado com a `planilha_exemplo.xlsx`
+- [ ] Situação da meta: a meta existe no cadastro, mas não há como avaliá-la sem o valor dos contratos; a coluna saiu
+  das telas e o campo "Meta (R$)" do cadastro continua
+- [x] 63 testes passando (`./mvnw test`, H2 em memória)
 
 ### Python
 
@@ -53,7 +60,7 @@ Publicado em 03/12/2026. Passo a passo em [`docs/deploy.md`](docs/deploy.md); os
 
 - [x] Schema pelo Flyway (`V1__`, `V2__`) e seed fictício em `db/seed`
 - [x] `DB_SSLMODE=require` documentado para nuvem
-- [x] Banco na nuvem criado: o login do consultor do seed funciona pela API publicada (provedor ainda não registrado aqui)
+- [x] Banco na nuvem: Neon (AWS US East 1); o login do consultor do seed funciona pela API publicada
 
 ### Deploy
 
@@ -64,7 +71,8 @@ Publicado em 03/12/2026. Passo a passo em [`docs/deploy.md`](docs/deploy.md); os
 - [x] Serviços no Render, front na Vercel (deploy pela CLI, `VITE_API_URL` no projeto) e CORS ajustado. Testado em
   03/12/2026 no Chrome pelo site publicado: guard leva ao login, login leva ao dashboard, F5 mantém a sessão,
   `/relatorios` abre Análises, sem erros no console (crítico: fluxo completo publicado)
-- [ ] Importação da planilha no sistema publicado: não testada (grava no banco de produção)
+- [x] Importação da planilha no sistema publicado: `planilha_exemplo.xlsx` → "7 registros processados", dashboard e
+  análises ok (testado pela equipe em 03/12/2026)
 - [ ] Deploy automático da Vercel a cada push: o repositório não foi conectado (a conta da Vercel não tem acesso ao
   `henriqueVMdev/DataLens`); novos deploys saem por `npx vercel --prod` na pasta `Frontend`
 
@@ -81,7 +89,8 @@ Publicado em 03/12/2026. Passo a passo em [`docs/deploy.md`](docs/deploy.md); os
 
 ## Pendências que só humanos resolvem
 
-- Registrar o provedor e a região do banco na lista de links acima (sem senha).
+- Planilhas de exemplo com erro para a apresentação (`planilha_demo_insights.xlsx` e `planilha_teste_validacao.xlsx`):
+  sumiram de `docs/` antes da conferência. Se forem fictícias, colocar em `Data/exemplos/` e versionar.
 - Abrir os links de saúde uns 5 minutos antes da apresentação (o Render gratuito dorme).
 - Colar o link de visualização do Jira em `docs/relacoes-humanas.md`.
 - Se houver print do histórico do repositório antigo, salvar em `docs/prints/` e citar na seção 3 de
@@ -128,3 +137,8 @@ Só nomes. Valores ficam no `.env` local (não versionado) ou no painel do prove
 - 03/12/2026 · Enzo Alves Turcovic · `main`: front publicado na Vercel pela CLI (https://datalens-azure.vercel.app),
   `VITE_API_URL` salvo no projeto, `CORS_ORIGENS` ajustado no Render. CORS e login testados pela API (200) e no Chrome
   pelo site publicado (5/5). `.vercel` no `.gitignore`. Links no README e acima.
+- 03/12/2026 · Enzo Alves Turcovic · `main`: ajustes do front (menu lateral, selo de nível, "Consultor" sem id,
+  títulos iguais ao menu, topo sem busca e sino, sem coluna de meta) e ticket médio pelo faturamento da carteira.
+  Testes: Java 63/63, Python 44/44, build ok. Front republicado na Vercel e API no Render; testado no site publicado
+  (login, Visão Geral, Clientes, Consultores, Importação e Configurações). Banco registrado: Neon (AWS US East 1).
+  Tag da entrega: `v1.0-final`.
