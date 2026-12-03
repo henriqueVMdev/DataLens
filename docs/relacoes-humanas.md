@@ -12,8 +12,9 @@
 O Product Owner prioriza o que gera valor para a empresa parceira; o Scrum Master conduz as reuniões e mantém o
 quadro; os quatro integrantes formam o time de desenvolvimento. Gabrielle Júlia Andrade da Silva trancou o curso.
 
-A autoria de cada parte foi conferida no histórico do Git (`git log` e `git blame`). O serviço Python (pasta `Data/`,
-que até 01/12/2026 se chamava `Processamento/`) foi escrito inteiro por Henrique.
+A autoria de cada parte foi conferida no histórico do Git (`git log` e `git blame`), que não cobre todo o trabalho das
+primeiras etapas (ver [seção 3](#3-histórico-do-repositório)). O serviço Python (pasta `Data/`, que até 01/12/2026 se
+chamava `Processamento/`) foi escrito inteiro por Henrique.
 
 ### Quadro Kanban
 
@@ -33,8 +34,8 @@ seguiu trabalhando, e o histórico de commits é a evidência do que foi feito n
 
 | Ticket | Tarefa | Responsável | Status no Jira | Evidência no repositório |
 |---|---|---|---|---|
-| SCRUM-34 | Projeto Vue 3 | Bruno | Concluído | `5ebca3a` (12/08) |
-| SCRUM-35 | Vue Router | Bruno | Concluído | `5ebca3a` (12/08) |
+| SCRUM-34 | Projeto Vue 3 | Bruno | Concluído | `5ebca3a` (12/08, antes do início da sprint; ver [seção 3](#3-histórico-do-repositório)) |
+| SCRUM-35 | Vue Router | Bruno | Concluído | `5ebca3a` (12/08, antes do início da sprint; ver [seção 3](#3-histórico-do-repositório)) |
 | SCRUM-36 | Home pública | Enzo | Concluído | `8e4ec4d` (21/09) |
 | SCRUM-37 | Login | Enzo | Concluído | `8e4ec4d` (21/09) |
 | SCRUM-38 | Sidebar | Enzo | Concluído | `8e4ec4d` (21/09) |
@@ -45,13 +46,15 @@ seguiu trabalhando, e o histórico de commits é a evidência do que foi feito n
 | SCRUM-43 | Projeto Spring Boot | Henrique | Concluído | `37c1cba` (27/09) |
 | SCRUM-44 | Back-end inicia sem erros | Henrique | Concluído | `2ebf353` a `2aef4d1` (27/09) |
 | SCRUM-45 | README | Maicon | Concluído | `ad4c475` e `aef5028` (25/09) |
-| SCRUM-47 | Tag/commit da entrega | Bruno | Concluído | Nenhuma tag no repositório (conferido em 03/12/2026) |
+| SCRUM-47 | Tag/commit da entrega | Bruno | Concluído | Nenhuma tag neste repositório (conferido em 03/12/2026); pode ter ficado no repositório antigo (ver [seção 3](#3-histórico-do-repositório)) |
 | SCRUM-46 | Pasta de evidências | Integrante que trancou o curso | Em andamento | Hoje concluída: prints em [`docs/prints/`](prints/), `feff143` (Henrique, 02/12) |
 | SCRUM-48 | Python: pasta e teste de leitura | Henrique | Em andamento | Hoje concluída no código: pasta em `1a8f6ff` (27/09), leitura e testes em `5231d9f` (09/11) |
 
 ## 2. Divisão de tarefas
 
-Responsáveis e datas tirados do histórico de commits. "Entregue em" é a data dos commits principais de cada tarefa.
+Responsáveis e datas tirados do histórico de commits deste repositório. "Entregue em" é a data dos commits principais
+de cada tarefa. Nas tarefas das primeiras etapas, a data e o volume de commits podem não refletir todo o trabalho
+feito (ver [seção 3](#3-histórico-do-repositório)).
 
 | Tarefa | Responsável | Entregue em | Status |
 |---|---|---|---|
@@ -73,7 +76,18 @@ Responsáveis e datas tirados do histórico de commits. "Entregue em" é a data 
 | Testes automatizados (Java e Python) | Henrique, com Enzo nos testes da rota de saúde | 27/09/2026 a 03/12/2026 | Concluído (62 em Java, 44 em Python) |
 | Documentação e apresentação | Enzo, com Henrique (relatório e LGPD) e Maicon (README) | 25/09/2026 a 03/12/2026 | Documentação concluída; apresentação em 03/12/2026 |
 
-## 3. Confidencialidade dos dados da empresa parceira
+## 3. Histórico do repositório
+
+- **Repositório recriado.** O projeto começou em outro repositório. Um integrante fez commits sem querer estando
+  logado na conta Git de outra pessoa, de fora da equipe, e ela passou a aparecer como colaboradora. Para corrigir, a
+  equipe excluiu aquele repositório e criou este (`henriqueVMdev/DataLens`) a partir do código existente. Por isso,
+  parte do histórico das primeiras etapas não aparece aqui.
+- **O `git log` subestima a fase inicial.** O trabalho anterior de Enzo, Bruno e Maicon está registrado aqui em menos
+  commits do que foi feito. A evidência dessa fase são as Sprints 1 e 2 no Jira (seção 1).
+- **Linhas por autor não medem contribuição.** A contagem inclui `package-lock.json` e outros arquivos gerados, então
+  não serve para comparar o trabalho de cada integrante.
+
+## 4. Confidencialidade dos dados da empresa parceira
 
 - Os dados da carteira de clientes da empresa parceira são confidenciais e usados só para fins acadêmicos, dentro deste projeto.
 - A planilha real não entra no repositório. Seeds, testes, exemplos e prints usam apenas dados fictícios
@@ -82,7 +96,7 @@ Responsáveis e datas tirados do histórico de commits. "Entregue em" é a data 
 - Senhas do banco e o segredo dos tokens ficam em variáveis de ambiente (`.env`), que não são versionadas. O
   repositório só traz o `.env.example`, sem valores reais.
 
-## 4. Reflexão sobre privacidade e proteção de dados (LGPD)
+## 5. Reflexão sobre privacidade e proteção de dados (LGPD)
 
 A Lei Geral de Proteção de Dados (Lei nº 13.709/2018) protege os dados pessoais, ou seja, informações ligadas a uma
 pessoa natural identificada ou identificável. No DataLens, isso envolve duas situações diferentes:
