@@ -126,6 +126,7 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { Building2, BriefcaseBusiness, ChartNoAxesColumn, ChevronLeft, ChevronRight, CircleAlert, Download, Eye, Search, TrendingUp, X } from 'lucide-vue-next'
 import { requisitar } from '../services/api'
 import { exportarCSV } from '../utils/exportarCSV'
@@ -133,6 +134,7 @@ import { formatarNumero, iniciais } from '../utils/formatar'
 import { lerLinhasPorPagina } from '../utils/preferencias'
 
 const itensPorPagina = ref(lerLinhasPorPagina())
+const route = useRoute()
 const classeSelect = 'w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-600'
 const faixas = [
   { id: 'ate50', rotulo: '< R$ 50M', min: 0, max: 50_000_000 },
@@ -172,6 +174,7 @@ onMounted(async () => {
     const [listaClientes, listaConsultores] = await Promise.all([requisitar('/clientes'), requisitar('/consultores')])
     clientes.value = listaClientes
     consultores.value = listaConsultores
+    if (typeof route.query.segmento === 'string') filtros.segmento = route.query.segmento
   } catch (falha) {
     erro.value = falha.message
   } finally {
