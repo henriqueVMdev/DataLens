@@ -1,12 +1,13 @@
 <template>
   <Header />
 
-  <main class="min-h-screen bg-slate-950 flex flex-col gap-24 md:gap-32 pt-16 md:pt-24 lg:pt-28">
+  <main class="relative isolate min-h-screen overflow-hidden bg-slate-950 flex flex-col gap-24 md:gap-32 pt-16 md:pt-24 lg:pt-28">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 z-0 h-[42rem] bg-[radial-gradient(ellipse_at_top,rgba(30,64,175,0.12),transparent_65%)]"></div>
 
     <!-- Seção Hero (Apresentação Principal) -->
-    <section class="relative flex flex-col mx-auto items-center gap-8 px-4 w-full">
+    <section class="group relative z-10 flex flex-col mx-auto items-center gap-8 px-4 w-full">
       <!-- Brilho atrás do texto -->
-      <div class="absolute z-0 w-96 h-36 bg-indigo-200/20 rounded-full blur-3xl"></div>
+      <div class="absolute z-0 w-96 h-36 bg-indigo-200/20 rounded-full blur-3xl transition duration-700 group-hover:scale-110" aria-hidden="true"></div>
 
       <h1 class="relative z-10 font-instrument text-white font-bold text-4xl md:text-5xl lg:text-7xl text-center tracking-tight">
         <div>Transforme Dados em</div>
@@ -20,11 +21,11 @@
         dados B2B. Acelere suas vendas com dados precisos.
       </p>
 
-      <HeroDashboard class="relative z-10 mt-8" />
+      <HeroDashboard class="relative z-10 mt-8 transition duration-500 hover:-translate-y-1 hover:shadow-[0_0_80px_-18px_rgba(125,211,252,0.55)]" />
     </section>
 
     <!-- Métricas que importam -->
-    <section id="features" class="max-w-7xl mx-auto w-full px-4 md:px-8 flex flex-col items-center gap-4 scroll-mt-24">
+    <section id="features" class="relative z-10 max-w-7xl mx-auto w-full px-4 md:px-8 flex flex-col items-center gap-4 scroll-mt-24">
       <span class="rounded-full border border-cyan-900 bg-cyan-950/60 px-3 py-1 text-xs font-medium text-cyan-400">Construído para Performance</span>
       <h2 class="font-instrument text-white font-bold text-3xl md:text-5xl text-center">Métricas que importam</h2>
       <p class="text-zinc-400 text-center">Dados limpos e organizados para decisões mais rápidas e precisas.</p>
@@ -33,9 +34,9 @@
         <div
           v-for="metrica in metricas"
           :key="metrica.titulo"
-          class="rounded-xl border border-zinc-800 bg-slate-900/60 p-8 flex flex-col items-center text-center gap-2"
+          class="group rounded-xl border border-zinc-800 bg-slate-900/60 p-8 flex flex-col items-center text-center gap-2 transition duration-300 ease-out hover:-translate-y-1 hover:border-cyan-700/60 hover:bg-slate-900 hover:shadow-[0_12px_35px_-22px_rgba(34,211,238,0.45)]"
         >
-          <span class="w-11 h-11 rounded-lg bg-slate-800 flex items-center justify-center mb-2">
+          <span class="w-11 h-11 rounded-lg bg-slate-800 flex items-center justify-center mb-2 transition duration-300 group-hover:bg-slate-700 group-hover:scale-105">
             <component :is="metrica.icone" :class="['w-5 h-5', metrica.cor]" />
           </span>
           <p class="text-white font-bold text-4xl">{{ metrica.valor }}</p>
@@ -46,7 +47,7 @@
     </section>
 
     <!-- Gerenciamento de carteira -->
-    <section id="solutions" class="bg-slate-900/50 border-y border-zinc-800 scroll-mt-16">
+    <section id="solutions" class="relative z-10 bg-slate-900/50 border-y border-zinc-800 scroll-mt-16">
       <div class="max-w-7xl mx-auto px-4 md:px-8 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         <div class="flex flex-col items-start gap-6">
           <span class="rounded-full border border-blue-900 bg-blue-950/60 px-3 py-1 text-xs font-medium text-blue-400">Insights em Tempo Real</span>
@@ -57,8 +58,8 @@
           </p>
 
           <ul class="flex flex-col gap-5 mt-2">
-            <li v-for="recurso in recursos" :key="recurso.titulo" class="flex gap-4">
-              <span class="w-9 h-9 shrink-0 rounded-md bg-slate-800 flex items-center justify-center">
+            <li v-for="recurso in recursos" :key="recurso.titulo" class="group flex gap-4 rounded-xl p-2 -ml-2 transition duration-300 hover:bg-slate-800/50">
+              <span class="w-9 h-9 shrink-0 rounded-md bg-slate-800 flex items-center justify-center transition duration-300 group-hover:bg-slate-700 group-hover:scale-105">
                 <component :is="recurso.icone" :class="['w-4 h-4', recurso.cor]" />
               </span>
               <div>
@@ -70,7 +71,7 @@
         </div>
 
         <!-- Placeholder da imagem ilustrativa -->
-        <div class="relative aspect-4/3 rounded-2xl overflow-hidden border border-zinc-800 bg-slate-950">
+        <div class="relative aspect-4/3 rounded-2xl overflow-hidden border border-zinc-800 bg-slate-950 transition duration-500 hover:border-blue-500/40 hover:shadow-[0_20px_60px_-35px_rgba(59,130,246,0.5)]">
           <div class="absolute -top-10 -left-10 w-72 h-72 rounded-full bg-blue-600/30 blur-3xl"></div>
           <div class="absolute -bottom-10 -right-10 w-72 h-72 rounded-full bg-cyan-500/20 blur-3xl"></div>
           <div
