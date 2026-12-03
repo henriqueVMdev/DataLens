@@ -21,14 +21,10 @@
     <p v-if="sucesso" class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">{{ sucesso }}</p>
 
     <section class="rounded-lg border border-slate-300 bg-white p-4 shadow-sm">
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_auto] xl:items-end">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_auto] xl:items-end">
         <label class="flex flex-col gap-1.5 text-sm text-slate-600">
           Área de atuação
           <select v-model="filtros.area" :class="classeSelect"><option value="">Todas as áreas</option><option v-for="area in areas" :key="area" :value="area">{{ area }}</option></select>
-        </label>
-        <label class="flex flex-col gap-1.5 text-sm text-slate-600">
-          Situação da meta
-          <select v-model="filtros.situacao" :class="classeSelect"><option value="">Todas as situações</option><option v-for="(situacao, chave) in situacoesMeta" :key="chave" :value="chave">{{ situacao.texto }}</option></select>
         </label>
         <button @click="limparFiltros" :disabled="!temFiltro" class="rounded-md border border-slate-300 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-40">Limpar Filtros</button>
       </div>
@@ -36,13 +32,13 @@
 
     <section class="overflow-hidden rounded-lg border border-slate-300 bg-white shadow-sm">
       <div class="overflow-x-auto">
-        <table class="w-full min-w-[950px] table-fixed text-sm">
-          <colgroup><col class="w-[250px]"><col class="w-[255px]"><col class="w-[170px]"><col class="w-[125px]"><col class="w-[145px]"><col class="w-[150px]"></colgroup>
+        <table class="w-full min-w-[800px] table-fixed text-sm">
+          <colgroup><col class="w-[250px]"><col class="w-[255px]"><col class="w-[170px]"><col class="w-[125px]"><col class="w-[145px]"></colgroup>
           <thead class="bg-slate-100 text-left text-slate-600">
-            <tr><th class="px-4 py-3 font-medium">Consultor</th><th class="px-4 py-3 font-medium">E-mail</th><th class="px-4 py-3 font-medium">Área</th><th class="px-4 py-3 text-center font-medium">Clientes ativos</th><th class="px-4 py-3 text-right font-medium">Ticket médio</th><th class="px-4 py-3 text-center font-medium">Situação da meta</th></tr>
+            <tr><th class="px-4 py-3 font-medium">Consultor</th><th class="px-4 py-3 font-medium">E-mail</th><th class="px-4 py-3 font-medium">Área</th><th class="px-4 py-3 text-center font-medium">Clientes ativos</th><th class="px-4 py-3 text-right font-medium">Ticket médio</th></tr>
           </thead>
-          <tbody v-if="carregando"><tr><td colspan="6" class="px-6 py-12 text-center text-slate-500">Carregando consultores...</td></tr></tbody>
-          <tbody v-else-if="!consultoresPagina.length"><tr><td colspan="6" class="px-6 py-12 text-center text-slate-500">Nenhum consultor encontrado para esses filtros.</td></tr></tbody>
+          <tbody v-if="carregando"><tr><td colspan="5" class="px-6 py-12 text-center text-slate-500">Carregando consultores...</td></tr></tbody>
+          <tbody v-else-if="!consultoresPagina.length"><tr><td colspan="5" class="px-6 py-12 text-center text-slate-500">Nenhum consultor encontrado para esses filtros.</td></tr></tbody>
           <tbody v-else class="divide-y divide-slate-200">
             <tr v-for="consultor in consultoresPagina" :key="consultor.idConsultor" class="hover:bg-slate-50">
               <td class="px-4 py-4"><div class="flex min-w-0 items-center gap-3"><span :class="['flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold', avatar(consultor.nome)]">{{ iniciais(consultor.nome) }}</span><span class="min-w-0 break-words font-medium text-slate-900">{{ consultor.nome }}</span></div></td>
@@ -50,7 +46,6 @@
               <td class="whitespace-normal px-4 py-4 text-slate-700">{{ consultor.area || '—' }}</td>
               <td class="px-4 py-4 text-center"><span class="inline-flex min-w-7 justify-center rounded-full bg-slate-200 px-2 py-0.5">{{ formatarNumero(consultor.clientesAtivos) }}</span></td>
               <td class="px-4 py-4 text-right text-slate-700">{{ moeda(consultor.ticketMedio) }}</td>
-              <td class="px-4 py-4 text-center"><span :class="['inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium', situacoesMeta[consultor.situacaoMeta]?.classe || situacoesMeta['sem-dados'].classe]">{{ situacoesMeta[consultor.situacaoMeta]?.texto || situacoesMeta['sem-dados'].texto }}</span></td>
             </tr>
           </tbody>
         </table>
@@ -132,19 +127,13 @@ const itensPorPagina = ref(lerLinhasPorPagina())
 const classeSelect = 'w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-600'
 const classeCampo = 'w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-100'
 const coresAvatar = ['bg-slate-900 text-white', 'bg-blue-600 text-white', 'bg-slate-200 text-slate-700', 'bg-indigo-700 text-white']
-const situacoesMeta = {
-  acima: { texto: 'Acima da meta', classe: 'bg-emerald-100 text-emerald-800' },
-  'na-meta': { texto: 'Na meta', classe: 'bg-blue-100 text-blue-800' },
-  atencao: { texto: 'Atenção', classe: 'bg-amber-100 text-amber-800' },
-  'sem-dados': { texto: 'Sem dados', classe: 'bg-slate-200 text-slate-700' }
-}
 
 const consultores = ref([])
 const erro = ref('')
 const sucesso = ref('')
 const carregando = ref(true)
 const pagina = ref(1)
-const filtros = reactive({ busca: '', area: '', situacao: '' })
+const filtros = reactive({ busca: '', area: '' })
 const cadastroAberto = ref(false)
 const salvando = ref(false)
 const erroCadastro = ref('')
@@ -166,8 +155,7 @@ const consultoresFiltrados = computed(() => {
   const termo = filtros.busca.toLocaleLowerCase('pt-BR')
   return consultores.value.filter((consultor) =>
     (!termo || `${consultor.nome} ${consultor.email}`.toLocaleLowerCase('pt-BR').includes(termo)) &&
-    (!filtros.area || consultor.area === filtros.area) &&
-    (!filtros.situacao || consultor.situacaoMeta === filtros.situacao)
+    (!filtros.area || consultor.area === filtros.area)
   ).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
 })
 const totalPaginas = computed(() => Math.max(1, Math.ceil(consultoresFiltrados.value.length / itensPorPagina.value)))
@@ -195,7 +183,7 @@ function avatar(nome) {
   return coresAvatar[codigoCor % coresAvatar.length]
 }
 function limparFiltros() {
-  Object.assign(filtros, { busca: '', area: '', situacao: '' })
+  Object.assign(filtros, { busca: '', area: '' })
 }
 function abrirCadastro() {
   erroCadastro.value = ''
@@ -239,8 +227,7 @@ function exportar() {
     Email: consultor.email,
     Área: consultor.area,
     'Clientes ativos': consultor.clientesAtivos,
-    'Ticket médio': consultor.ticketMedio,
-    'Situação da meta': situacoesMeta[consultor.situacaoMeta]?.texto || situacoesMeta['sem-dados'].texto
+    'Ticket médio': consultor.ticketMedio
   })))
 }
 </script>

@@ -151,8 +151,7 @@
               <tr>
                 <th class="font-medium px-6 py-3">Consultor</th>
                 <th class="font-medium px-6 py-3">Clientes Ativos</th>
-                <th class="font-medium px-6 py-3">Ticket Médio</th>
-                <th class="font-medium px-6 py-3 text-right">Status</th>
+                <th class="font-medium px-6 py-3 text-right">Ticket Médio</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -166,13 +165,7 @@
                   </div>
                 </td>
                 <td class="px-6 py-4">{{ consultor.clientesAtivos }}</td>
-                <td class="px-6 py-4 whitespace-nowrap">{{ consultor.ticketMedio == null ? '—' : formatarMoeda(consultor.ticketMedio) }}</td>
-                <td class="px-6 py-4 text-right">
-                  <span :class="['inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full whitespace-nowrap', statusConsultor[consultor.situacaoMeta].classe]">
-                    <component :is="statusConsultor[consultor.situacaoMeta].icone" v-if="statusConsultor[consultor.situacaoMeta].icone" class="w-3 h-3" />
-                    {{ statusConsultor[consultor.situacaoMeta].texto }}
-                  </span>
-                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right">{{ consultor.ticketMedio == null ? '—' : formatarMoeda(consultor.ticketMedio) }}</td>
               </tr>
             </tbody>
           </table>
@@ -207,7 +200,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import {
   UserRound, ChevronDown, Download, Sparkles, ArrowRight, Lightbulb, TriangleAlert, TrendingUp,
-  ArrowUp, ArrowDown, Users, Star, DollarSign, Layers, BriefcaseBusiness
+  Users, Star, DollarSign, Layers, BriefcaseBusiness
 } from 'lucide-vue-next'
 import CardIndicador from '../components/CardIndicador.vue'
 import DonutChart from '../components/charts/DonutChart.vue'
@@ -293,19 +286,11 @@ const estiloInsight = {
   performance: { icone: TrendingUp, borda: 'border-l-emerald-500', corIcone: 'text-emerald-600', tag: 'bg-emerald-50 text-emerald-700' }
 }
 
-const statusConsultor = {
-  acima: { texto: 'Acima da meta', icone: ArrowUp, classe: 'bg-emerald-50 text-emerald-700' },
-  'na-meta': { texto: 'Na meta', icone: null, classe: 'bg-slate-100 text-slate-600' },
-  atencao: { texto: 'Atenção', icone: ArrowDown, classe: 'bg-rose-50 text-rose-700' },
-  'sem-dados': { texto: 'Sem dados', icone: null, classe: 'bg-slate-100 text-slate-400' }
-}
-
 function exportar() {
   exportarCSV('performance-consultores.csv', consultores.value.map((consultor) => ({
     Consultor: consultor.nome,
     'Clientes Ativos': consultor.clientesAtivos,
-    'Ticket Médio': consultor.ticketMedio,
-    Status: statusConsultor[consultor.situacaoMeta].texto
+    'Ticket Médio': consultor.ticketMedio
   })))
 }
 </script>
