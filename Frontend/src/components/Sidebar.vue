@@ -8,7 +8,7 @@
 
   <aside
     :class="[
-      'fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-300 flex flex-col transition-transform duration-300',
+      'fixed top-0 left-0 z-50 h-screen w-64 bg-slate-900 text-slate-300 flex flex-col transition-transform duration-300',
       aberta ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
     ]"
   >
@@ -25,7 +25,7 @@
     </div>
 
     <!-- Navegação -->
-    <nav class="flex-1 overflow-y-auto px-3 flex flex-col gap-1">
+    <nav class="flex-1 min-h-0 overflow-y-auto px-3 flex flex-col gap-1">
       <router-link
         v-for="item in itens"
         :key="item.rota"
@@ -39,7 +39,7 @@
     </nav>
 
     <!-- Usuário -->
-    <div class="mx-3 mt-4 border-t border-slate-700/70 px-3 py-5 flex flex-col gap-4">
+    <div class="shrink-0 mx-3 mt-4 border-t border-slate-700/70 px-3 py-5 flex flex-col gap-4">
       <div>
         <p class="text-sm font-semibold text-white">{{ nome }}</p>
         <p class="text-xs text-slate-400">Consultor</p>
