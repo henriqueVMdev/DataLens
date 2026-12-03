@@ -121,6 +121,7 @@ Todas as rotas ficam sob `/api` e, exceto o login, exigem `Authorization: Bearer
 | GET | `/api/dashboard?consultor=ID` | KPIs, gráficos e insights |
 | GET | `/api/analises?consultor=ID` | Cálculos estatísticos (Python) |
 | GET | `/api/consultores` | Consultores com indicadores |
+| POST | `/api/consultores` | Cadastra consultor (JWT; 201, 409 se email já existir) |
 | GET | `/api/clientes?consultor=ID` | Lista de clientes |
 | GET | `/api/clientes/{id}` | Um cliente (404 se não existir) |
 | POST | `/api/clientes` | Cria cliente: 201 (409 se o código já existe) |
@@ -129,6 +130,9 @@ Todas as rotas ficam sob `/api` e, exceto o login, exigem `Authorization: Bearer
 
 Corpo do POST/PUT de cliente: `{"codigo", "nome", "segmento", "faturamento", "idConsultor"}`. O faturamento aceita valor
 ou faixa ("R$500k–R$2M"). Segmento e nível são definidos pelo Python com as mesmas regras do upload.
+
+Corpo do `POST /api/consultores`: `{"nome", "email", "senha", "area", "meta"}`. A senha deve ter ao menos 8
+caracteres e é armazenada com BCrypt. A rota exige `Authorization: Bearer <token>`.
 
 Erros saem como `{"mensagem": "..."}` em português. Exceções próprias: `ExcelInvalidoException` (400, arquivo em formato
 errado, vazio ou ilegível), `ColunaObrigatoriaException` (400, coluna faltando na planilha) e `ClienteDuplicadoException`

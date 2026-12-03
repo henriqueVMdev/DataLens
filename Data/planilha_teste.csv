@@ -1,0 +1,24 @@
+Consultor;Cliente;Nome do Cliente;Segmento;Faturamento Anual;Serviços Contratados;Data de Contratação
+Ana Souza;CLI-1001;Metalúrgica Horizonte;Indústria;850000;Internet dedicada;15/01/2025
+Ana Souza;CLI-1001;Metalúrgica Horizonte;Indústria;850000;Cloud;15/01/2025
+Ana Souza;CLI-1002;Fábrica Aurora;Indústria;210000;Cloud, Segurança de rede;10/02/2025
+Ana Souza;CLI-1003;Agro Vale;Agronegócio;125000;Internet dedicada;05/03/2025
+Ana Souza;CLI-1004;Clínica Vida Plena;Saúde;58000;Telefonia IP;12/04/2025
+Ana Souza;CLI-1005;Logística Rota Sul;Logística;420000;Internet dedicada, Cloud;20/05/2025
+Bruno Lima;CLI-2001;Mercado Central;Varejo;320000;Internet dedicada, Telefonia IP;08/01/2025
+Bruno Lima;CLI-2002;Comercial São Lucas;Comércio;92000;Telefonia IP;18/02/2025
+Bruno Lima;CLI-2003;TechNova Sistemas;Tecnologia;1750000;Cloud, Segurança de rede;22/03/2025
+Bruno Lima;CLI-2004;Loja Estação;Varejo;46000;Internet dedicada;09/04/2025
+Bruno Lima;CLI-2005;Distribuidora Pioneira;Comércio;680000;Cloud;17/06/2025
+Bruno Lima;CLI-2005;Distribuidora Pioneira;Comércio;680000;Segurança de rede;17/06/2025
+Carla Mendes;CLI-3001;Consultoria Prisma;Serviços;240000;Cloud, Telefonia IP;11/01/2025
+Carla Mendes;CLI-3002;Escritório Atlas;Serviços;78000;Telefonia IP;14/02/2025
+Carla Mendes;CLI-3003;Hospital Santa Clara;Saúde;2300000;Internet dedicada, Segurança de rede;19/03/2025
+Carla Mendes;CLI-3004;Agropecuária Boa Terra;Agronegócio;64000;Internet dedicada;25/04/2025
+Carla Mendes;CLI-3005;Estúdio Criativo;Serviços;152000;Cloud;30/05/2025
+Carla Mendes;CLI-3005;Estúdio Criativo;Serviços;152000;Telefonia IP;30/05/2025
+Diego Ferreira;CLI-4001;Transportes Estrada;Logística;510000;Internet dedicada, Cloud;07/01/2025
+Diego Ferreira;CLI-4002;Fazenda Campo Alto;Agronegócio;98000;Cloud;16/02/2025
+Diego Ferreira;CLI-4003;Rede Farma Popular;Varejo;138000;Telefonia IP, Segurança de rede;21/03/2025
+Diego Ferreira;CLI-4004;DataSul Tecnologia;Tecnologia;960000;Cloud, Segurança de rede;13/05/2025
+Diego Ferreira;CLI-4005;Oficina Mecânica Ideal;Serviços;39000;Telefonia IP;27/06/2025
