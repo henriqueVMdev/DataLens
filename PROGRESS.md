@@ -1,6 +1,6 @@
 # PROGRESS - DataLens
 
-Última atualização: 03/12/2026 13:53 · por Enzo Alves Turcovic · commit `714ccfd` (merge de `origin/main` na branch `feat/finalizacao-deploy`; merge na `main` em [PENDENTE])
+Última atualização: 03/12/2026 · por Enzo Alves Turcovic · branch `feat/finalizacao-deploy` mergeada na `main` pelo PR #2 (merge `b4271ac`)
 
 ## Como usar este arquivo
 
@@ -108,7 +108,7 @@ Só nomes. Valores ficam no `.env` local (não versionado) ou no painel do prove
 - 03/12/2026 · Enzo Alves Turcovic · branch `feat/finalizacao-deploy`: `.gitattributes`, front pronto para a Vercel
   (`VITE_API_URL`, `vercel.json`), Pinia, `/api/saude`, porta por `PORT`, `render.yaml`, guia de deploy, docs de
   nuvem e automação, diagrama de classes, alias `/relatorios`. Testes: Java 62/62, Python 44/44, build ok, fluxo
-  completo testado no Chrome. Merge na `main`: [PENDENTE].
+  completo testado no Chrome. Merge na `main`: PR #2, commit `b4271ac`.
 - 03/12/2026 · Enzo Alves Turcovic · merge de `origin/main` (`de03c66`, cadastro de consultores e Home) na branch
   `feat/finalizacao-deploy`, commit `714ccfd`, sem conflitos. Corrigida a acentuação de um comentário no
   `CarteiraController`. Testes: Java 62/62, Python 44/44, build ok; cadastro de consultores testado no Chrome.
