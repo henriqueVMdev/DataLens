@@ -11,9 +11,14 @@
         class="inline-flex shrink-0 items-center justify-center gap-2 bg-slate-950 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">
         <Download class="h-4 w-4" /> Exportar
       </button>
+      <button @click="abrirCadastro"
+        class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-blue-700 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-300">
+        <UserPlus class="h-4 w-4" /> Novo consultor
+      </button>
     </div>
 
     <p v-if="erro" class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">{{ erro }}</p>
+    <p v-if="sucesso" class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">{{ sucesso }}</p>
 
     <section class="rounded-lg border border-slate-300 bg-white p-4 shadow-sm">
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_auto] xl:items-end">
@@ -60,12 +65,64 @@
         </nav>
       </footer>
     </section>
+
+    <div v-if="cadastroAberto" class="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm"
+      role="presentation" @click.self="fecharCadastro" @keydown.esc.window="fecharCadastro">
+      <section class="my-auto w-full max-w-lg rounded-xl border border-slate-200 bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="titulo-cadastro">
+        <div class="flex items-start justify-between border-b border-slate-200 px-6 py-5">
+          <div>
+            <h2 id="titulo-cadastro" class="text-lg font-semibold text-slate-900">Cadastrar consultor</h2>
+            <p class="mt-1 text-sm text-slate-500">Preencha os dados para adicionar alguém à equipe.</p>
+          </div>
+          <button type="button" class="rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900" aria-label="Fechar formulário" @click="fecharCadastro">
+            <X class="h-5 w-5" />
+          </button>
+        </div>
+
+        <form class="flex flex-col gap-4 px-6 py-5" @submit.prevent="cadastrarConsultor">
+          <p v-if="erroCadastro" class="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert">{{ erroCadastro }}</p>
+
+          <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+            Nome
+            <input v-model.trim="novoConsultor.nome" required maxlength="255" autocomplete="name" placeholder="Nome completo" :class="classeCampo">
+          </label>
+
+          <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+            E-mail
+            <input v-model.trim="novoConsultor.email" required type="email" maxlength="255" autocomplete="email" placeholder="nome@empresa.com" :class="classeCampo">
+          </label>
+
+          <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+            Senha inicial
+            <input v-model="novoConsultor.senha" required type="password" minlength="8" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" :class="classeCampo">
+          </label>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+              Área de atuação
+              <input v-model.trim="novoConsultor.area" maxlength="255" placeholder="Ex.: Tecnologia" :class="classeCampo">
+            </label>
+            <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+              Meta (R$)
+              <input v-model="novoConsultor.meta" type="number" min="0" step="0.01" placeholder="Opcional" :class="classeCampo">
+            </label>
+          </div>
+
+          <div class="mt-2 flex justify-end gap-3 border-t border-slate-100 pt-4">
+            <button type="button" class="rounded-md border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50" :disabled="salvando" @click="fecharCadastro">Cancelar</button>
+            <button type="submit" class="inline-flex items-center gap-2 rounded-md bg-blue-700 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-60" :disabled="salvando">
+              {{ salvando ? 'Salvando...' : 'Cadastrar consultor' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
   </section>
 </template>
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { ChevronLeft, ChevronRight, Download, Search } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, Download, Search, UserPlus, X } from 'lucide-vue-next'
 import { requisitar } from '../services/api'
 import { exportarCSV } from '../utils/exportarCSV'
 import { formatarNumero, iniciais } from '../utils/formatar'
@@ -73,6 +130,7 @@ import { lerLinhasPorPagina } from '../utils/preferencias'
 
 const itensPorPagina = ref(lerLinhasPorPagina())
 const classeSelect = 'w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-600'
+const classeCampo = 'w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-100'
 const coresAvatar = ['bg-slate-900 text-white', 'bg-blue-600 text-white', 'bg-slate-200 text-slate-700', 'bg-indigo-700 text-white']
 const situacoesMeta = {
   acima: { texto: 'Acima da meta', classe: 'bg-emerald-100 text-emerald-800' },
@@ -83,9 +141,14 @@ const situacoesMeta = {
 
 const consultores = ref([])
 const erro = ref('')
+const sucesso = ref('')
 const carregando = ref(true)
 const pagina = ref(1)
 const filtros = reactive({ busca: '', area: '', situacao: '' })
+const cadastroAberto = ref(false)
+const salvando = ref(false)
+const erroCadastro = ref('')
+const novoConsultor = reactive({ nome: '', email: '', senha: '', area: '', meta: '' })
 
 onMounted(async () => {
   try {
@@ -133,6 +196,42 @@ function avatar(nome) {
 }
 function limparFiltros() {
   Object.assign(filtros, { busca: '', area: '', situacao: '' })
+}
+function abrirCadastro() {
+  erroCadastro.value = ''
+  sucesso.value = ''
+  cadastroAberto.value = true
+}
+function fecharCadastro() {
+  if (salvando.value) return
+  cadastroAberto.value = false
+  erroCadastro.value = ''
+}
+function limparFormularioCadastro() {
+  Object.assign(novoConsultor, { nome: '', email: '', senha: '', area: '', meta: '' })
+}
+async function cadastrarConsultor() {
+  salvando.value = true
+  erroCadastro.value = ''
+  erro.value = ''
+  sucesso.value = ''
+  try {
+    const criado = await requisitar('/consultores', {
+      method: 'POST',
+      body: JSON.stringify({
+        ...novoConsultor,
+        meta: novoConsultor.meta === '' ? null : Number(novoConsultor.meta)
+      })
+    })
+    consultores.value = [...consultores.value, criado]
+    cadastroAberto.value = false
+    limparFormularioCadastro()
+    sucesso.value = `${criado.nome} foi cadastrado com sucesso.`
+  } catch (falha) {
+    erroCadastro.value = falha.message
+  } finally {
+    salvando.value = false
+  }
 }
 function exportar() {
   exportarCSV('consultores-datalens.csv', consultoresFiltrados.value.map((consultor) => ({
