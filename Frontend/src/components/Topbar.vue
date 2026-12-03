@@ -12,20 +12,6 @@
     </nav>
 
     <div class="ml-auto flex items-center gap-2 md:gap-4">
-      <label class="relative hidden md:block">
-        <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-        <input
-          type="search"
-          placeholder="Buscar..."
-          class="w-56 lg:w-64 rounded-full border border-slate-200 bg-slate-50 py-2 pl-9 pr-4 text-sm outline-none focus:border-blue-500 focus:bg-white duration-200"
-        >
-      </label>
-
-      <button class="relative p-2 text-slate-600 hover:text-slate-900" aria-label="Notificações">
-        <Bell class="w-5 h-5" />
-        <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
-      </button>
-
       <router-link to="/configuracoes" class="p-2 text-slate-600 hover:text-slate-900" aria-label="Configurações">
         <Settings class="w-5 h-5" />
       </router-link>
@@ -38,7 +24,7 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { Menu, ChevronRight, Search, Bell, Settings } from 'lucide-vue-next'
+import { Menu, ChevronRight, Settings } from 'lucide-vue-next'
 import { requisitar } from '../services/api'
 import { useSessaoStore } from '../stores/sessao'
 import { iniciais } from '../utils/formatar'
