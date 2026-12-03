@@ -85,6 +85,11 @@
           </button>
         </form>
 
+        <p class="text-sm text-slate-600 mt-6 text-center">
+          Não tem conta?
+          <router-link to="/cadastro" class="font-semibold text-blue-700 hover:underline">Criar conta</router-link>
+        </p>
+
         <hr class="border-slate-200 mt-10">
         <p class="text-xs text-slate-500 mt-6">© {{ anoAtual }} DataLens. Todos os direitos reservados.</p>
       </div>

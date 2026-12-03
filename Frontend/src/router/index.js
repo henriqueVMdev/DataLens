@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import Home from '../views/Home.vue'
 import Login from '../views/Login.vue'
+import Cadastro from '../views/Cadastro.vue'
 import Clientes from '../views/Clientes.vue'
 import Consultores from '../views/Consultores.vue'
 import QualidadeDados from '../views/QualidadeDados.vue'
@@ -19,6 +20,11 @@ const routes = [
         path: '/login',
         name: 'login',
         component: Login
+    },
+    {
+        path: '/cadastro',
+        name: 'cadastro',
+        component: Cadastro
     },
     {
         // Área interna: Sidebar + Topbar compartilhadas; exige login
