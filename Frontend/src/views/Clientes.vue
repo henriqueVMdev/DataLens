@@ -51,7 +51,7 @@
               <td class="px-4 py-4 font-mono text-xs tracking-wide text-slate-500">{{ codigo(cliente) }}</td>
               <td class="px-4 py-4"><div class="flex min-w-0 items-center gap-3"><span :class="['flex h-8 w-8 shrink-0 items-center justify-center text-xs font-semibold', avatar(cliente.nome)]">{{ iniciais(cliente.nome) }}</span><span class="min-w-0 break-words font-medium text-slate-900">{{ cliente.nome }}</span></div></td>
               <td class="whitespace-normal px-4 py-4 text-slate-700">{{ cliente.segmento || '—' }}</td>
-              <td class="px-4 py-4"><span :class="['inline-flex h-11 w-11 items-center justify-center rounded-full text-sm font-medium', classeNivel[cliente.nivel] || classeNivel.C]">Nível<br>{{ cliente.nivel || '—' }}</span></td>
+              <td class="px-4 py-4"><span :class="['whitespace-nowrap text-xs font-semibold px-2 py-0.5 rounded', classeNivel[cliente.nivel] || classeNivel.C]">Nível {{ cliente.nivel || '-' }}</span></td>
               <td class="px-4 py-4 text-slate-700">{{ rotuloFaixa(cliente.faturamento) }}</td>
               <td class="whitespace-normal px-4 py-4 text-slate-700">{{ cliente.consultor || '—' }}</td>
               <td class="px-4 py-4 text-center"><span class="inline-flex min-w-6 justify-center rounded-full bg-slate-200 px-2 py-0.5">{{ cliente.servicos }}</span></td>
@@ -142,7 +142,8 @@ const faixas = [
   { id: 'B', rotulo: 'R$ 70 mil – R$ 150 mil', min: 70_000, max: 150_000 },
   { id: 'C', rotulo: '< R$ 70 mil', min: 0, max: 70_000 }
 ]
-const classeNivel = { A: 'bg-indigo-100 text-indigo-900', B: 'bg-indigo-100 text-indigo-900', C: 'bg-slate-200 text-slate-700' }
+// mesmas cores do selo de nível da tela Análises
+const classeNivel = { A: 'bg-blue-700 text-white', B: 'bg-emerald-100 text-emerald-800', C: 'bg-slate-200 text-slate-700' }
 const classeStatus = { ativo: 'text-emerald-600', oportunidade: 'text-blue-700', risco: 'text-rose-700' }
 const classeStatusFundo = { ativo: 'bg-emerald-50 text-emerald-700', oportunidade: 'bg-blue-50 text-blue-700', risco: 'bg-rose-50 text-rose-700' }
 const textoStatus = { ativo: 'Ativo', oportunidade: 'Oportunidade', risco: 'Em risco' }
