@@ -1,6 +1,6 @@
 # PROGRESS - DataLens
 
-Última atualização: 03/12/2026 10:18 · por Enzo Alves Turcovic · commit `f97fe39` (base da sessão; merge em [PENDENTE])
+Última atualização: 03/12/2026 13:53 · por Enzo Alves Turcovic · commit `714ccfd` (merge de `origin/main` na branch `feat/finalizacao-deploy`; merge na `main` em [PENDENTE])
 
 ## Como usar este arquivo
 
@@ -25,6 +25,8 @@ Ainda não publicado. Passo a passo em [`docs/deploy.md`](docs/deploy.md). Depoi
 - [x] Tela de envio da planilha com validação de extensão e tamanho (crítico: tela de envio)
 - [x] Dashboard responsivo com indicadores e gráficos vindos da API (crítico: dashboard)
 - [x] Telas de Clientes, Consultores, Segmentos, Serviços, Análises, Insights, Qualidade, Configurações
+- [x] Cadastro de consultores na tela de Consultores (botão "Novo consultor"), testado no navegador: cadastro, email
+  repetido e login do consultor novo
 - [x] Rotas privadas protegidas por guard; alias `/relatorios` para Análises (pedido da Sprint 2)
 - [x] Pinia: `stores/sessao.js` (token, id, nome; login, sair, atualizar) e `stores/upload.js` (aulas 7 e 9)
 - [x] `VITE_API_URL` para apontar à API publicada; `vercel.json` com rewrite de SPA (F5 não dá 404)
@@ -34,6 +36,8 @@ Ainda não publicado. Passo a passo em [`docs/deploy.md`](docs/deploy.md). Depoi
 
 - [x] Recebe e valida a planilha (`POST /api/importacoes`), grava no banco (crítico: back)
 - [x] Login JWT, CRUD de clientes, dashboard, análises, consultores, perfil
+- [x] `POST /api/consultores` (cadastro, exige token): 201, 409 com email repetido, 401 sem token, testado de ponta a ponta
+- [ ] Teste automatizado do cadastro de consultores (`ConsultorCadastroService`): ainda não existe no `./mvnw test`
 - [x] Exceções próprias com mensagens em português; CORS por `CORS_ORIGENS`
 - [x] `GET /api/saude` público, com teste
 - [x] Porta lida de `PORT` (Render); heap da JVM ajustado ao plano gratuito
@@ -105,3 +109,6 @@ Só nomes. Valores ficam no `.env` local (não versionado) ou no painel do prove
   (`VITE_API_URL`, `vercel.json`), Pinia, `/api/saude`, porta por `PORT`, `render.yaml`, guia de deploy, docs de
   nuvem e automação, diagrama de classes, alias `/relatorios`. Testes: Java 62/62, Python 44/44, build ok, fluxo
   completo testado no Chrome. Merge na `main`: [PENDENTE].
+- 03/12/2026 · Enzo Alves Turcovic · merge de `origin/main` (`de03c66`, cadastro de consultores e Home) na branch
+  `feat/finalizacao-deploy`, commit `714ccfd`, sem conflitos. Corrigida a acentuação de um comentário no
+  `CarteiraController`. Testes: Java 62/62, Python 44/44, build ok; cadastro de consultores testado no Chrome.
