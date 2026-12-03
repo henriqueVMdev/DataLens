@@ -1,6 +1,6 @@
 # PROGRESS - DataLens
 
-Última atualização: 03/12/2026 · por Enzo Alves Turcovic · `docs/relacoes-humanas.md` preenchido, direto na `main` (depois do PR #2, merge `b4271ac`)
+Última atualização: 03/12/2026 · por Enzo Alves Turcovic · `docs/relacoes-humanas.md` com a seção "Histórico do repositório", direto na `main` (depois do PR #2, merge `b4271ac`)
 
 ## Como usar este arquivo
 
@@ -70,7 +70,8 @@ Ainda não publicado. Passo a passo em [`docs/deploy.md`](docs/deploy.md). Depoi
 - [x] [`docs/computacao-nuvem.md`](docs/computacao-nuvem.md) (desejável: nuvem)
 - [x] [`docs/automacao-industrial.md`](docs/automacao-industrial.md) (desejável: automação)
 - [x] [`docs/relacoes-humanas.md`](docs/relacoes-humanas.md): papéis, Kanban no Jira, tickets da Sprint 2 e divisão de
-  tarefas conferida no histórico do Git (crítico: divisão de tarefas)
+  tarefas conferida no histórico do Git, e seção "Histórico do repositório" explicando o repositório recriado
+  (crítico: divisão de tarefas)
 - [ ] Link de visualização do Jira no `docs/relacoes-humanas.md`: ainda `<COLAR LINK DE VISUALIZAÇÃO>`
 
 ## Pendências que só humanos resolvem
@@ -79,6 +80,8 @@ Ainda não publicado. Passo a passo em [`docs/deploy.md`](docs/deploy.md). Depoi
 - Ajustar `CORS_ORIGENS` no Render com o domínio da Vercel e preencher os links acima e no README.
 - Abrir os links de saúde uns 5 minutos antes da apresentação (o Render gratuito dorme).
 - Colar o link de visualização do Jira em `docs/relacoes-humanas.md`.
+- Se houver print do histórico do repositório antigo, salvar em `docs/prints/` e citar na seção 3 de
+  `docs/relacoes-humanas.md`.
 
 ## Como rodar localmente
 
@@ -115,3 +118,6 @@ Só nomes. Valores ficam no `.env` local (não versionado) ou no painel do prove
 - 03/12/2026 · Enzo Alves Turcovic · `main`: `docs/relacoes-humanas.md` preenchido (papéis, Jira, tickets da Sprint 2,
   Sprints 3 e 4 fora do Jira com o histórico de commits como evidência, divisão de tarefas conferida no `git log`).
   Gabrielle trancou o curso e não entra na equipe. Falta só o link do Jira.
+- 03/12/2026 · Enzo Alves Turcovic · `main`: seção "Histórico do repositório" em `docs/relacoes-humanas.md` (repositório
+  antigo excluído e recriado, `git log` subestima a fase inicial, linhas por autor não medem contribuição); notas das
+  tabelas passam a citar essa seção.
