@@ -1,0 +1,107 @@
+# PROGRESS - DataLens
+
+Última atualização: 03/12/2026 10:18 · por Enzo Alves Turcovic · commit `f97fe39` (base da sessão; merge em [PENDENTE])
+
+## Como usar este arquivo
+
+- Leia antes de começar. Ao terminar, atualize as seções abaixo e a linha "Última atualização".
+- Marque [x] só o que foi testado funcionando. Item feito pela metade fica [ ] com nota.
+
+## Links do sistema publicado
+
+Ainda não publicado. Passo a passo em [`docs/deploy.md`](docs/deploy.md). Depois do deploy, preencha aqui e na seção
+"Sistema publicado" do README.
+
+- Front (Vercel): [A PREENCHER]
+- API Java: [A PREENCHER] (saúde: `<url>/api/saude`)
+- Python: [A PREENCHER] (saúde: `<url>/saude`, docs: `<url>/docs`)
+- Banco: [A PREENCHER: provedor e região, sem senha]
+- Login da demo: `ana.souza@exemplo.com` / `datalens123` (consultor fictício do seed)
+
+## Status por parte
+
+### Front-end
+
+- [x] Tela de envio da planilha com validação de extensão e tamanho (crítico: tela de envio)
+- [x] Dashboard responsivo com indicadores e gráficos vindos da API (crítico: dashboard)
+- [x] Telas de Clientes, Consultores, Segmentos, Serviços, Análises, Insights, Qualidade, Configurações
+- [x] Rotas privadas protegidas por guard; alias `/relatorios` para Análises (pedido da Sprint 2)
+- [x] Pinia: `stores/sessao.js` (token, id, nome; login, sair, atualizar) e `stores/upload.js` (aulas 7 e 9)
+- [x] `VITE_API_URL` para apontar à API publicada; `vercel.json` com rewrite de SPA (F5 não dá 404)
+- [x] `npm run build` sem erros
+
+### Back-end
+
+- [x] Recebe e valida a planilha (`POST /api/importacoes`), grava no banco (crítico: back)
+- [x] Login JWT, CRUD de clientes, dashboard, análises, consultores, perfil
+- [x] Exceções próprias com mensagens em português; CORS por `CORS_ORIGENS`
+- [x] `GET /api/saude` público, com teste
+- [x] Porta lida de `PORT` (Render); heap da JVM ajustado ao plano gratuito
+- [x] 62 testes passando (`./mvnw test`, H2 em memória)
+
+### Python
+
+- [x] Padronização da planilha, insights e estatística (`/processar`, `/padronizar-cliente`, `/analisar`, `/saude`) (crítico: dados)
+- [x] Porta lida de `PORT` no Dockerfile
+- [x] 44 testes passando (`pytest`)
+
+### Banco
+
+- [x] Schema pelo Flyway (`V1__`, `V2__`) e seed fictício em `db/seed`
+- [x] `DB_SSLMODE=require` documentado para nuvem
+- [ ] Banco na nuvem criado (Neon ou Azure): pendente da equipe
+
+### Deploy
+
+- [x] Dockerfiles do Python e da API prontos para o Render
+- [x] `render.yaml` (Blueprint) com os dois serviços e as variáveis sem valor
+- [x] Guia [`docs/deploy.md`](docs/deploy.md)
+- [x] Fluxo completo testado localmente com a configuração de produção (ver `docs/relatorio.md`)
+- [ ] Serviços criados no Render, front na Vercel, CORS ajustado: pendente da equipe (crítico: fluxo completo publicado)
+
+### Documentação da disciplina
+
+- [x] README com instruções, endpoints, diagrama de classes (correção da Sprint 1) e links
+- [x] [`docs/relatorio.md`](docs/relatorio.md): testes, decisões, limitações e melhorias
+- [x] [`docs/computacao-nuvem.md`](docs/computacao-nuvem.md) (desejável: nuvem)
+- [x] [`docs/automacao-industrial.md`](docs/automacao-industrial.md) (desejável: automação)
+- [ ] [`docs/relacoes-humanas.md`](docs/relacoes-humanas.md): papéis, responsáveis e prazos ainda `[A PREENCHER]` (crítico: divisão de tarefas)
+
+## Pendências que só humanos resolvem
+
+- Criar as contas e os serviços: Neon, Render (2 serviços) e Vercel, seguindo `docs/deploy.md`.
+- Ajustar `CORS_ORIGENS` no Render com o domínio da Vercel e preencher os links acima e no README.
+- Abrir os links de saúde uns 5 minutos antes da apresentação (o Render gratuito dorme).
+- Preencher papéis, responsáveis, prazos, status e o link do Kanban em `docs/relacoes-humanas.md`.
+- Confirmar se **Gabrielle Júlia Andrade da Silva** (listada na correção da Sprint 1) faz parte da equipe; se sim,
+  incluir no README e em `docs/relacoes-humanas.md`.
+
+## Como rodar localmente
+
+1. Banco: `cd Backend && cp .env.example .env` (preencha) e `docker compose up -d postgres`.
+2. Python: `cd Data`, crie o `.venv`, `pip install -r requirements.txt`, `uvicorn app.main:app --port 8000`.
+3. API: `cd Backend && ./mvnw spring-boot:run` com as variáveis do `.env` (no Windows, `run-local.ps1`).
+4. Front: `cd Frontend && npm install && npm run dev` (abre em `http://localhost:5173`).
+5. Detalhes e alternativas no [README](README.md#como-executar).
+
+## Variáveis de ambiente por serviço
+
+Só nomes. Valores ficam no `.env` local (não versionado) ou no painel do provedor.
+
+| Serviço | Variável | Para que serve |
+|---|---|---|
+| API Java | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Conexão com o PostgreSQL |
+| API Java | `DB_SSLMODE` | `prefer` local, `require` em nuvem |
+| API Java | `JWT_SEGREDO` | Assina os tokens de login (mínimo 32 caracteres) |
+| API Java | `PROCESSAMENTO_URL` | Endereço do serviço Python |
+| API Java | `CORS_ORIGENS` | Domínios do front que podem chamar a API |
+| API Java | `FLYWAY_LOCATIONS` | Não definir na demo (sem ela, o seed cria os consultores fictícios) |
+| API Java e Python | `PORT` | Porta do servidor; o Render define sozinho |
+| Front (Vercel) | `VITE_API_URL` | URL pública da API, incluindo `/api` |
+
+## Histórico de sessões
+
+- 03/12/2026 · Enzo Alves Turcovic · branch `feat/finalizacao-deploy`: `.gitattributes`, front pronto para a Vercel
+  (`VITE_API_URL`, `vercel.json`), Pinia, `/api/saude`, porta por `PORT`, `render.yaml`, guia de deploy, docs de
+  nuvem e automação, diagrama de classes, alias `/relatorios`. Testes: Java 62/62, Python 44/44, build ok, fluxo
+  completo testado no Chrome. Merge na `main`: [PENDENTE].
