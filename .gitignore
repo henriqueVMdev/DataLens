@@ -49,3 +49,6 @@ AGENTS.md
 
 # Contexto do enunciado (uso local da equipe)
 datalens-contexto.md
+
+# Vercel CLI (projeto vinculado localmente)
+.vercel

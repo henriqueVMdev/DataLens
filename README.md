@@ -18,9 +18,9 @@ Plataforma de inteligência comercial para limpeza, análise e visualização de
 
 | Parte | Endereço |
 |---|---|
-| Front-end (Vercel) | [A PREENCHER após o deploy] |
-| API Java (Render) | [A PREENCHER] · saúde: `<url-da-api>/api/saude` |
-| Serviço Python (Render) | [A PREENCHER] · saúde: `<url-do-python>/saude` · docs: `<url-do-python>/docs` |
+| Front-end (Vercel) | https://datalens-azure.vercel.app |
+| API Java (Render) | https://datalens-api-wmh6.onrender.com/api · saúde: [`/api/saude`](https://datalens-api-wmh6.onrender.com/api/saude) |
+| Serviço Python (Render) | https://datalens-processamento.onrender.com · saúde: [`/saude`](https://datalens-processamento.onrender.com/saude) · docs: [`/docs`](https://datalens-processamento.onrender.com/docs) |
 | Banco | PostgreSQL gerenciado (Neon ou Azure), acesso só pela API |
 
 Login da demonstração (consultor fictício do seed): `ana.souza@exemplo.com` / `datalens123`. O plano gratuito do

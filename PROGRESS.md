@@ -1,6 +1,6 @@
 # PROGRESS - DataLens
 
-Última atualização: 03/12/2026 · por Enzo Alves Turcovic · `docs/relacoes-humanas.md` com a seção "Histórico do repositório", direto na `main` (depois do PR #2, merge `b4271ac`)
+Última atualização: 03/12/2026 · por Enzo Alves Turcovic · sistema publicado (Vercel e Render), links no README, direto na `main`
 
 ## Como usar este arquivo
 
@@ -9,12 +9,12 @@
 
 ## Links do sistema publicado
 
-Ainda não publicado. Passo a passo em [`docs/deploy.md`](docs/deploy.md). Depois do deploy, preencha aqui e na seção
+Publicado em 03/12/2026. Passo a passo em [`docs/deploy.md`](docs/deploy.md); os mesmos links estão na seção
 "Sistema publicado" do README.
 
-- Front (Vercel): [A PREENCHER]
-- API Java: [A PREENCHER] (saúde: `<url>/api/saude`)
-- Python: [A PREENCHER] (saúde: `<url>/saude`, docs: `<url>/docs`)
+- Front (Vercel): https://datalens-azure.vercel.app
+- API Java (Render): https://datalens-api-wmh6.onrender.com/api (saúde: `/api/saude`)
+- Python (Render): https://datalens-processamento.onrender.com (saúde: `/saude`, docs: `/docs`)
 - Banco: [A PREENCHER: provedor e região, sem senha]
 - Login da demo: `ana.souza@exemplo.com` / `datalens123` (consultor fictício do seed)
 
@@ -53,7 +53,7 @@ Ainda não publicado. Passo a passo em [`docs/deploy.md`](docs/deploy.md). Depoi
 
 - [x] Schema pelo Flyway (`V1__`, `V2__`) e seed fictício em `db/seed`
 - [x] `DB_SSLMODE=require` documentado para nuvem
-- [ ] Banco na nuvem criado (Neon ou Azure): pendente da equipe
+- [x] Banco na nuvem criado: o login do consultor do seed funciona pela API publicada (provedor ainda não registrado aqui)
 
 ### Deploy
 
@@ -61,7 +61,12 @@ Ainda não publicado. Passo a passo em [`docs/deploy.md`](docs/deploy.md). Depoi
 - [x] `render.yaml` (Blueprint) com os dois serviços e as variáveis sem valor
 - [x] Guia [`docs/deploy.md`](docs/deploy.md)
 - [x] Fluxo completo testado localmente com a configuração de produção (ver `docs/relatorio.md`)
-- [ ] Serviços criados no Render, front na Vercel, CORS ajustado: pendente da equipe (crítico: fluxo completo publicado)
+- [x] Serviços no Render, front na Vercel (deploy pela CLI, `VITE_API_URL` no projeto) e CORS ajustado. Testado em
+  03/12/2026 no Chrome pelo site publicado: guard leva ao login, login leva ao dashboard, F5 mantém a sessão,
+  `/relatorios` abre Análises, sem erros no console (crítico: fluxo completo publicado)
+- [ ] Importação da planilha no sistema publicado: não testada (grava no banco de produção)
+- [ ] Deploy automático da Vercel a cada push: o repositório não foi conectado (a conta da Vercel não tem acesso ao
+  `henriqueVMdev/DataLens`); novos deploys saem por `npx vercel --prod` na pasta `Frontend`
 
 ### Documentação da disciplina
 
@@ -76,8 +81,7 @@ Ainda não publicado. Passo a passo em [`docs/deploy.md`](docs/deploy.md). Depoi
 
 ## Pendências que só humanos resolvem
 
-- Criar as contas e os serviços: Neon, Render (2 serviços) e Vercel, seguindo `docs/deploy.md`.
-- Ajustar `CORS_ORIGENS` no Render com o domínio da Vercel e preencher os links acima e no README.
+- Registrar o provedor e a região do banco na lista de links acima (sem senha).
 - Abrir os links de saúde uns 5 minutos antes da apresentação (o Render gratuito dorme).
 - Colar o link de visualização do Jira em `docs/relacoes-humanas.md`.
 - Se houver print do histórico do repositório antigo, salvar em `docs/prints/` e citar na seção 3 de
@@ -121,3 +125,6 @@ Só nomes. Valores ficam no `.env` local (não versionado) ou no painel do prove
 - 03/12/2026 · Enzo Alves Turcovic · `main`: seção "Histórico do repositório" em `docs/relacoes-humanas.md` (repositório
   antigo excluído e recriado, `git log` subestima a fase inicial, linhas por autor não medem contribuição); notas das
   tabelas passam a citar essa seção.
+- 03/12/2026 · Enzo Alves Turcovic · `main`: front publicado na Vercel pela CLI (https://datalens-azure.vercel.app),
+  `VITE_API_URL` salvo no projeto, `CORS_ORIGENS` ajustado no Render. CORS e login testados pela API (200) e no Chrome
+  pelo site publicado (5/5). `.vercel` no `.gitignore`. Links no README e acima.
