@@ -7,7 +7,7 @@ import Consultores from '../views/Consultores.vue'
 import QualidadeDados from '../views/QualidadeDados.vue'
 import Configuracoes from '../views/Configuracoes.vue'
 import AppLayout from '../layouts/AppLayout.vue'
-import { lerSessao } from '../services/api'
+import { useSessaoStore } from '../stores/sessao'
 
 const routes = [
     {
@@ -29,7 +29,7 @@ const routes = [
             { path: 'dashboard', name: 'dashboard', component: () => import('../views/Dashboard.vue'), meta: { titulo: 'Dashboard' } },
             { path: 'clientes', name: 'clientes', component: Clientes, meta: { titulo: 'Clientes' } },
             { path: 'consultores', name: 'consultores', component: Consultores, meta: { titulo: 'Consultores' } },
-            { path: 'analises', name: 'analises', component: () => import('../views/Analises.vue'), meta: { titulo: 'Análises' } },
+            { path: 'analises', alias: 'relatorios', name: 'analises', component: () => import('../views/Analises.vue'), meta: { titulo: 'Análises' } },
             { path: 'importacao', alias: 'upload', name: 'importacao', component: () => import('../views/Upload.vue'), meta: { titulo: 'Importação de Dados' } },
             { path: 'segmentos', name: 'segmentos', component: () => import('../views/Segmentos.vue'), meta: { titulo: 'Segmentos' } },
             { path: 'servicos', name: 'servicos', component: () => import('../views/Servicos.vue'), meta: { titulo: 'Serviços' } },
@@ -55,7 +55,7 @@ const router = createRouter({
 
 // Sem sessão, qualquer tela da área interna redireciona para o login
 router.beforeEach((destino) => {
-    if (destino.matched.some((rota) => rota.meta.privada) && !lerSessao()?.token) {
+    if (destino.matched.some((rota) => rota.meta.privada) && !useSessaoStore().autenticado) {
         return { name: 'login' }
     }
 })

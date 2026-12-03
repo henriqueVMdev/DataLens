@@ -54,12 +54,12 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 import {
   LayoutDashboard, Users, BriefcaseBusiness, ChartColumn,
   CloudUpload, ListChecks, Settings, LogOut, X
 } from 'lucide-vue-next'
-import { lerSessao } from '../services/api'
+import { useSessaoStore } from '../stores/sessao'
 
 defineProps({
   aberta: { type: Boolean, default: false }
@@ -67,15 +67,9 @@ defineProps({
 
 const emit = defineEmits(['fechar'])
 
-// consultor logado (nome exibido no rodapé do menu)
-const nome = ref(lerSessao()?.nome ?? 'Usuário DataLens')
-
-function atualizarNome(evento) {
-  if (evento.detail?.nome) nome.value = evento.detail.nome
-}
-
-onMounted(() => window.addEventListener('datalens:perfil-atualizado', atualizarNome))
-onBeforeUnmount(() => window.removeEventListener('datalens:perfil-atualizado', atualizarNome))
+// consultor logado (nome exibido no rodapé do menu); muda sozinho quando o perfil é editado
+const sessao = useSessaoStore()
+const nome = computed(() => sessao.nome ?? 'Usuário DataLens')
 
 const itens = [
   { nome: 'Visão Geral', rota: '/dashboard', icone: LayoutDashboard },

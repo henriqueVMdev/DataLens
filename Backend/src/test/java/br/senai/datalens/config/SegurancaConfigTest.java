@@ -62,6 +62,19 @@ class SegurancaConfigTest {
 	}
 
 	@Test
+	void saudeEPublicaSemToken() throws Exception {
+		mvc.perform(get("/saude"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("ok"))
+				.andExpect(jsonPath("$.servico").value("datalens-api"));
+	}
+
+	@Test
+	void soOGetDaSaudeEPublico() throws Exception {
+		mvc.perform(post("/saude")).andExpect(status().isUnauthorized());
+	}
+
+	@Test
 	void rotaProtegidaSemTokenDa401() throws Exception {
 		mvc.perform(get("/qualquer-rota")).andExpect(status().isUnauthorized());
 	}

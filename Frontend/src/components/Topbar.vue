@@ -36,31 +36,26 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { Menu, ChevronRight, Search, Bell, Settings } from 'lucide-vue-next'
-import { lerSessao, requisitar } from '../services/api'
+import { requisitar } from '../services/api'
+import { useSessaoStore } from '../stores/sessao'
 import { iniciais } from '../utils/formatar'
 
 const route = useRoute()
 const emit = defineEmits(['abrir-menu'])
 
 // nome do consultor logado (avatar com as iniciais)
-const nome = ref(lerSessao()?.nome ?? 'Usuário DataLens')
-
-function atualizarPerfil(evento) {
-  if (evento.detail?.nome) nome.value = evento.detail.nome
-}
+const sessao = useSessaoStore()
+const nome = computed(() => sessao.nome ?? 'Usuário DataLens')
 
 onMounted(async () => {
-  window.addEventListener('datalens:perfil-atualizado', atualizarPerfil)
   try {
     const perfil = await requisitar('/perfil')
-    nome.value = perfil.nome
+    sessao.atualizar({ nome: perfil.nome })
   } catch {
     // O avatar com iniciais continua disponível se o perfil não puder ser consultado.
   }
 })
-
-onBeforeUnmount(() => window.removeEventListener('datalens:perfil-atualizado', atualizarPerfil))
 </script>

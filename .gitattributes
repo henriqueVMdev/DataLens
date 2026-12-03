@@ -1,0 +1,17 @@
+# Fim de linha padronizado: o repositório guarda tudo em LF, qualquer que seja o sistema de quem commita.
+# Evita que o Windows (core.autocrlf) marque arquivos como modificados só por causa da quebra de linha.
+* text=auto eol=lf
+
+# Scripts do Windows continuam com CRLF na cópia de trabalho
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Arquivos binários: o Git não mexe no conteúdo
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.xlsx binary
+*.xls binary
+*.jar binary

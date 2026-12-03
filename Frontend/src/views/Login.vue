@@ -111,7 +111,7 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowLeft, ChartColumn, Mail, Lock, Eye, EyeOff, LogIn } from 'lucide-vue-next'
-import { entrar as autenticar, encerrarSessao } from '../services/api'
+import { useSessaoStore } from '../stores/sessao'
 
 const CHAVE_EMAIL = 'datalens:email'
 
@@ -129,7 +129,8 @@ const erros = reactive({ email: '', senha: '' })
 const erroLogin = ref('')
 
 // Abrir a tela de login (inclusive pelo "Logout" do menu) encerra a sessão atual
-encerrarSessao()
+const sessao = useSessaoStore()
+sessao.sair()
 
 function lerEmailSalvo() {
   try {
@@ -166,7 +167,7 @@ async function entrar() {
 
   carregando.value = true
   try {
-    await autenticar(email.value, senha.value)
+    await sessao.login(email.value, senha.value)
     router.push('/dashboard')
   } catch (erro) {
     erroLogin.value = erro.message

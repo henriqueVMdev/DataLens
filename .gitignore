@@ -38,8 +38,14 @@ __screenshots__/
 # Vite
 *.timestamp-*-*.mjs
 
+# Variáveis de ambiente: nunca versionar valores reais, só os .env.example
+.env
+.env.*
+!.env.example
+
 # Agents
 AGENTS.md
+.claude/
 
 # Contexto do enunciado (uso local da equipe)
 datalens-contexto.md
