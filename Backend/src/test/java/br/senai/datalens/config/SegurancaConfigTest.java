@@ -62,6 +62,25 @@ class SegurancaConfigTest {
 	}
 
 	@Test
+	void cadastroEPublicoEPermiteLogarComANovaConta() throws Exception {
+		mvc.perform(post("/auth/cadastro").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"nome\": \"Nova\", \"email\": \"nova@exemplo.com\", \"senha\": \"senha-nova\"}"))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.email").value("nova@exemplo.com"));
+		mvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"email\": \"nova@exemplo.com\", \"senha\": \"senha-nova\"}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.token").isNotEmpty());
+	}
+
+	@Test
+	void cadastroComEmailRepetidoDa409() throws Exception {
+		mvc.perform(post("/auth/cadastro").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"nome\": \"Outro\", \"email\": \"teste@exemplo.com\", \"senha\": \"senha-outra\"}"))
+				.andExpect(status().isConflict());
+	}
+
+	@Test
 	void saudeEPublicaSemToken() throws Exception {
 		mvc.perform(get("/saude"))
 				.andExpect(status().isOk())

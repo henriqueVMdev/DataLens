@@ -38,7 +38,7 @@ public class SegurancaConfig {
 		this.chave = new SecretKeySpec(bytes, "HmacSHA256");
 	}
 
-	// regras de acesso: API sem sessão (stateless), sem CSRF (não usa cookie), só /auth/login e GET /saude são públicos
+	// regras de acesso: API sem sessão (stateless), sem CSRF (não usa cookie), só /auth/login, /auth/cadastro e GET /saude são públicos
 	@Bean
 	SecurityFilterChain regrasDeAcesso(HttpSecurity http) throws Exception {
 		return http
@@ -46,7 +46,7 @@ public class SegurancaConfig {
 				.csrf(csrf -> csrf.disable())
 				.sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(rotas -> rotas
-						.requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+						.requestMatchers(HttpMethod.POST, "/auth/login", "/auth/cadastro").permitAll()
 						.requestMatchers(HttpMethod.GET, "/saude").permitAll()
 						.requestMatchers("/error").permitAll()
 						.anyRequest().authenticated())
