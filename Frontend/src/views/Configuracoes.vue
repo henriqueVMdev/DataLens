@@ -17,7 +17,7 @@
           <span class="flex h-24 w-24 items-center justify-center rounded-full border-4 border-white bg-blue-700 text-xl font-semibold text-white shadow-sm">{{ iniciais(nome || sessao?.nome || 'Usuário') }}</span>
           <p class="mt-3 max-w-full truncate font-semibold text-slate-900">{{ nome || sessao?.nome || 'Consultor' }}</p>
           <p class="mt-1 max-w-full break-all text-xs text-slate-500">{{ perfil?.email || 'Carregando conta...' }}</p>
-          <p class="mt-2 text-xs text-slate-500">Consultor {{ sessao?.idConsultor ?? '—' }}</p>
+          <p class="mt-2 text-xs text-slate-500">Consultor</p>
           <button class="mt-6 inline-flex items-center gap-2 border-t border-slate-200 pt-5 text-sm font-medium text-slate-600 hover:text-rose-700" @click="sair"><LogOut class="h-4 w-4" /> Encerrar sessão</button>
         </div>
 
