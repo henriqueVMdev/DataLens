@@ -11,4 +11,6 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# A porta vem de PORT (application.properties). O heap usa até 75% da memória do container
+# (o padrão da JVM é 25%, pouco para os 512 MB do plano gratuito do Render)
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
