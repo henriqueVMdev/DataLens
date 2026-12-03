@@ -38,7 +38,7 @@ Todos os testes usam dados fictícios. Comandos: `./mvnw test` (pasta `Backend`)
 | `test_analise.py` | 11 | Média, mediana, desvio padrão, quartis, proporções, histograma, Shapiro-Wilk, qui-quadrado e Spearman com resultado calculado à mão; base pequena e vazia |
 | `test_insights.py` | 2 | As três regras de insight e carteira que não gera nenhum |
 
-### API Java — 60 testes
+### API Java — 62 testes
 
 | Classe | Testes | O que cobre |
 |---|---|---|
@@ -49,7 +49,7 @@ Todos os testes usam dados fictícios. Comandos: `./mvnw test` (pasta `Backend`)
 | `ExclusaoClienteTest` | 1 | Exclusão do cliente apaga contratos e insights junto |
 | `PerfilServiceTest` | 8 | Troca de nome e senha (senha atual, tamanho mínimo, limite do BCrypt) |
 | `AutenticacaoServiceTest` | 4 | Login válido gera token; senha errada e email inexistente dão 401; segredo JWT curto impede a subida |
-| `SegurancaConfigTest` | 6 | Login, acesso com token e CORS |
+| `SegurancaConfigTest` | 8 | Login, acesso com token, CORS e saúde pública (`GET /saude`) |
 | `TratadorDeErrosTest` | 7 | Erros em português, erro inesperado sem detalhes internos, exceções próprias |
 | `InsightTest`, `RegrasModelTest` | 6 | Herança do Insight, status do cliente e meta do consultor |
 | `AnaliseServiceTest`, `DatalensApplicationTests` | 2 | Envio da carteira ao Python e subida da aplicação |
@@ -76,13 +76,26 @@ Feito no Chrome com o sistema completo rodando:
 Prints em [`docs/prints/`](prints/): `desktop-*.png` e `celular-*.png` para Dashboard, Clientes, Análises,
 Importação, Qualidade dos Dados e Consultores.
 
+### Teste com a configuração de produção (03/12/2026)
+
+Antes do deploy, o sistema foi rodado localmente do mesmo jeito que roda na nuvem: Python e API recebendo a porta pela
+variável `PORT`, front gerado com `npm run build` e `VITE_API_URL` apontando para a API em outra origem (CORS de
+verdade), e um PostgreSQL vazio. Resultado, no Chrome:
+
+- o Flyway criou as tabelas e os consultores fictícios; `/saude` e `/api/saude` responderam sem token;
+- sem login, `/dashboard` levou ao login; o login gravou a sessão e um F5 não deslogou;
+- `Data/planilha_exemplo.xlsx` foi importada (7 registros) e o dashboard mostrou 6 clientes, 9 contratos e os insights;
+- o resultado da importação continuou na tela depois de trocar de página (estado no Pinia);
+- `/relatorios` abriu a tela de Análises; trocar o nome em Configurações atualizou o menu na hora;
+- encerrar a sessão limpou o navegador; nenhum erro no console.
+
 ## 3. Decisões técnicas
 
 ### Python como serviço HTTP, e não via `ProcessBuilder`
 
 O enunciado de Back-end sugere chamar o script Python a partir do Java com `ProcessBuilder`. A parte de Nuvem do mesmo
-enunciado trata o Python como um microsserviço separado da API. A equipe seguiu esta segunda forma (AGENTS.md §11):
-o Python roda como serviço FastAPI e a API Java o chama por HTTP.
+enunciado trata o Python como um microsserviço separado da API. A equipe seguiu esta segunda forma: o Python roda
+como serviço FastAPI e a API Java o chama por HTTP.
 
 | Rota do Python | Quem chama | Para quê |
 |---|---|---|
@@ -105,6 +118,13 @@ O que essa escolha permite no projeto:
 As telas chamam a API por `Frontend/src/services/api.js`, que usa axios: envia o token em toda requisição, mostra o
 progresso do upload e transforma qualquer erro em mensagem amigável em português. Token expirado leva de volta ao login.
 
+### Estado global com Pinia
+
+A sessão do consultor (`stores/sessao.js`: token, id e nome) e a importação em andamento (`stores/upload.js`: arquivo,
+etapa, progresso e resultado) ficam em stores do Pinia. O guard das rotas, o `api.js`, o menu e as telas leem a mesma
+store, então trocar o nome em Configurações atualiza o menu na hora, e o resultado do último envio não se perde ao
+trocar de tela. A sessão continua salva no navegador (chave `datalens:sessao`) para sobreviver ao F5.
+
 ## 4. Limitações dos dados
 
 - **Planilha real ainda não recebida.** O formato aceito foi definido com base na descrição da demanda e na planilha
@@ -126,4 +146,7 @@ progresso do upload e transforma qualquer erro em mensagem amigável em portugu�
 
 - Conferir as regras de leitura com a planilha real e ajustar o mapa de equivalências de segmento.
 - Validar com a empresa as regras de insight e os cortes do nível A/B/C.
-- Publicar o sistema na nuvem e documentar a configuração (pendente de decisão da equipe sobre o provedor).
+- Publicação na nuvem: configuração pronta e passo a passo em [`deploy.md`](deploy.md) (Vercel, Render e Neon, só
+  planos gratuitos). Para uso real, um plano pago no Render evitaria que a API "durma" sem uso.
+- Separar o seed de demonstração do ambiente real (`FLYWAY_LOCATIONS=classpath:db/migration`) e criar os consultores
+  verdadeiros por uma tela de administração.

@@ -4,13 +4,29 @@ Plataforma de inteligência comercial para limpeza, análise e visualização de
 
 ## Sumário
 
+- [Sistema publicado](#sistema-publicado)
 - [Sobre o projeto](#sobre-o-projeto)
 - [Tecnologias](#tecnologias)
 - [Como executar](#como-executar)
 - [Estrutura do projeto](#estrutura-do-projeto)
+- [Diagrama de classes](#diagrama-de-classes)
 - [Telas e rotas](#telas-e-rotas)
 - [Documentação](#documentação)
 - [Equipe](#equipe)
+
+## Sistema publicado
+
+| Parte | Endereço |
+|---|---|
+| Front-end (Vercel) | [A PREENCHER após o deploy] |
+| API Java (Render) | [A PREENCHER] · saúde: `<url-da-api>/api/saude` |
+| Serviço Python (Render) | [A PREENCHER] · saúde: `<url-do-python>/saude` · docs: `<url-do-python>/docs` |
+| Banco | PostgreSQL gerenciado (Neon ou Azure), acesso só pela API |
+
+Login da demonstração (consultor fictício do seed): `ana.souza@exemplo.com` / `datalens123`. O plano gratuito do
+Render desliga os serviços sem uso: abra os dois links de saúde alguns minutos antes de usar.
+
+Estado atual do projeto e pendências: [`PROGRESS.md`](PROGRESS.md). Como publicar: [`docs/deploy.md`](docs/deploy.md).
 
 ## Sobre o projeto
 
@@ -28,6 +44,7 @@ PostgreSQL → exibir o dashboard e as análises. Todos os dados do repositório
 - [Vue 3](https://vuejs.org/) (Composition API / `<script setup>`)
 - [Vite](https://vite.dev/)
 - [Vue Router](https://router.vuejs.org/)
+- [Pinia](https://pinia.vuejs.org/) (estado da sessão e da importação)
 - [Tailwind CSS 4](https://tailwindcss.com/)
 - [Chart.js](https://www.chartjs.org/) via [vue-chartjs](https://vue-chartjs.org/)
 - [Lucide Icons](https://lucide.dev/) (`lucide-vue-next`)
@@ -76,8 +93,10 @@ cd ../Data && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cd ../Backend && set -a && . ./.env && set +a && ./mvnw spring-boot:run   # API na porta 8080
 ```
 
-Com o front em `npm run dev`, as chamadas a `/api` vão para a API (proxy do Vite).
-Login de teste (consultores fictícios): `ana.souza@exemplo.com` / `datalens123`.
+Com o front em `npm run dev`, as chamadas a `/api` vão para a API (proxy do Vite). Com o front publicado, a variável
+`VITE_API_URL` (ver `Frontend/.env.example`) aponta para a URL pública da API, incluindo o `/api`.
+Login de teste (consultores fictícios): `ana.souza@exemplo.com` / `datalens123`. Esses consultores vêm do seed
+`db/seed`, que roda enquanto `FLYWAY_LOCATIONS` não for definida: mantenha assim no ambiente da apresentação.
 
 No Windows, o arquivo `.env` não é carregado automaticamente ao executar o Maven. Para iniciar a API local com as
 variáveis do arquivo, use `Backend/run-local.ps1` no PowerShell. Para rodar o processamento fora do Docker, abra outro
@@ -111,10 +130,11 @@ Testes: `./mvnw test` (Backend) e `.venv/bin/pytest` (Data).
 
 ### Endpoints da API
 
-Todas as rotas ficam sob `/api` e, exceto o login, exigem `Authorization: Bearer <token>`.
+Todas as rotas ficam sob `/api` e, exceto o login e a saúde, exigem `Authorization: Bearer <token>`.
 
 | Método | Rota | O que faz |
 |---|---|---|
+| GET | `/api/saude` | Saúde da API, pública (`{"status": "ok"}`); usada pelo Render e antes da demo |
 | POST | `/api/auth/login` | Login do consultor (devolve o token) |
 | POST | `/api/importacoes` | Upload da planilha (`multipart`, campo `arquivo`) |
 | GET | `/api/importacoes` | Últimos uploads (telemetria) |
@@ -134,7 +154,8 @@ Erros saem como `{"mensagem": "..."}` em português. Exceções próprias: `Exce
 errado, vazio ou ilegível), `ColunaObrigatoriaException` (400, coluna faltando na planilha) e `ClienteDuplicadoException`
 (409, código de cliente repetido).
 
-Front publicado: informe o domínio dele em `CORS_ORIGENS` (no `.env`), senão o navegador bloqueia as chamadas.
+Front publicado: informe o domínio dele em `CORS_ORIGENS` (no `.env` ou no painel do provedor), senão o navegador
+bloqueia as chamadas. A porta da API e do Python vem da variável `PORT` quando ela existir (padrão 8080 e 8000).
 
 ### Cálculos estatísticos (Ciência de Dados)
 
@@ -164,9 +185,97 @@ Frontend/            # Aplicação Vue + Vite
     ├── layouts/          # Layouts de página (área interna com Sidebar + Topbar)
     ├── plugins/          # Configuração de bibliotecas (registro do Chart.js)
     ├── router/           # Definição das rotas da aplicação
+    ├── services/         # Comunicação com a API (axios)
+    ├── stores/           # Estado global com Pinia (sessão do consultor e importação)
     ├── utils/            # Funções utilitárias (formatação, exportação CSV)
     └── views/            # Telas da aplicação
-docs/                # Relatório e documentos das disciplinas
+docs/                # Relatório, guia de deploy e documentos das disciplinas
+render.yaml          # Blueprint do Render (serviços Python e API)
+PROGRESS.md          # O que está pronto e o que falta (ler antes de mexer no projeto)
+```
+
+## Diagrama de classes
+
+Entidades de `Backend/src/main/java/br/senai/datalens/model`. Os insights de risco e de oportunidade herdam de
+`Insight` (classe abstrata, gravada numa só tabela com a coluna `tipo`), e cada subclasse monta o próprio resumo
+(polimorfismo em `gerarResumo()`). Um insight pode ser da carteira toda, por isso cliente e contrato são opcionais nele.
+
+```mermaid
+classDiagram
+    direction LR
+    class Consultor {
+        -Integer idConsultor
+        -String nome
+        -String email
+        -String senhaHash
+        -String area
+        -BigDecimal meta
+        +autenticar(senha) boolean
+        +setSenha(senha) void
+        +clientesAtivos() long
+        +ticketMedio() BigDecimal
+        +situacaoMeta() String
+    }
+    class Cliente {
+        -Integer idCliente
+        -String codigoInterno
+        -String nome
+        -String segmento
+        -Character nivel
+        -BigDecimal faturamento
+        -LocalDate dataCadastro
+        +status() String
+    }
+    class Contrato {
+        -Integer idContrato
+        -LocalDate dataInicio
+        -LocalDate dataFim
+        -BigDecimal valor
+        -String status
+        +estaAtivo() boolean
+    }
+    class Servico {
+        -Integer idServico
+        -String nome
+        -String descricao
+        -String categoria
+        +totalContratacoes() int
+    }
+    class Insight {
+        <<abstract>>
+        -Integer idInsight
+        -String descricao
+        -String tag
+        -Double valor
+        -LocalDateTime dataGeracao
+        +criar(tipo)$ Insight
+        +getTipo()* String
+        +gerarResumo()* String
+    }
+    class InsightRisco {
+        +getTipo() String
+        +gerarResumo() String
+    }
+    class InsightOportunidade {
+        +getTipo() String
+        +gerarResumo() String
+    }
+    class Telemetria {
+        -Integer idTelemetria
+        -LocalDateTime dataUpload
+        -String nomeArquivo
+        -Integer registrosProcessados
+        -String status
+    }
+
+    Consultor "1" --> "0..*" Cliente : atende
+    Consultor "1" --> "0..*" Telemetria : realiza upload
+    Cliente "1" *-- "0..*" Contrato : firma
+    Contrato "0..*" --> "1" Servico : refere-se a
+    Cliente "0..1" --> "0..*" Insight : origina
+    Contrato "0..1" --> "0..*" Insight : alimenta
+    Insight <|-- InsightRisco
+    Insight <|-- InsightOportunidade
 ```
 
 ## Telas e rotas
@@ -180,7 +289,7 @@ docs/                # Relatório e documentos das disciplinas
 | Consultores | `/consultores` | Consultores e indicadores da carteira de cada um |
 | Segmentos | `/segmentos` | Distribuição de clientes, participação e faturamento médio informado por segmento |
 | Serviços | `/servicos` | Serviços registrados nos contratos e frequência de contratação |
-| Análises | `/analises` | Cálculos estatísticos da carteira (Python) |
+| Análises | `/analises` (ou `/relatorios`) | Cálculos estatísticos da carteira (Python) |
 | Insights | `/insights` | Riscos e oportunidades gerados durante a importação |
 | Importação de Dados | `/importacao` (ou `/upload`) | Envio da planilha, erros por linha e histórico de envios |
 | Qualidade dos Dados | `/qualidade` | Resultado dos envios (telemetria) e limitações da base |
@@ -188,7 +297,11 @@ docs/                # Relatório e documentos das disciplinas
 
 ## Documentação
 
+- [PROGRESS.md](PROGRESS.md): o que está pronto, o que falta e pendências da equipe
 - [Relatório do projeto](docs/relatorio.md): testes feitos, limitações dos dados e melhorias futuras
+- [Guia de deploy](docs/deploy.md): publicação na Vercel, no Render e no Neon, passo a passo
+- [Computação em Nuvem](docs/computacao-nuvem.md): arquitetura publicada, modelos de serviço, segurança e custo
+- [Automação Industrial](docs/automacao-industrial.md): HTTP/REST comparado a Modbus e OPC-UA, coleta e monitoramento
 - [Relações Humanas e Cidadania](docs/relacoes-humanas.md): divisão de tarefas, confidencialidade e LGPD
 
 ## Equipe
