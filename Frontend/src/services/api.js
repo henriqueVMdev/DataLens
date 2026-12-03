@@ -1,8 +1,10 @@
-// Comunicação com a API Java via axios. Em desenvolvimento o Vite redireciona /api para http://localhost:8080 (ver vite.config.js).
+// Comunicação com a API Java via axios.
+// Em produção (Vercel), VITE_API_URL traz o endereço público da API já com /api (ex.: https://datalens-api.onrender.com/api).
+// Sem a variável, usa /api: em desenvolvimento o Vite redireciona para http://localhost:8080 (ver vite.config.js).
 import axios from 'axios'
+import { useSessaoStore } from '../stores/sessao'
 
-const BASE = '/api'
-const CHAVE_SESSAO = 'datalens:sessao'
+const BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '')
 
 // Cliente HTTP: o corpo volta como texto e nenhum status vira exceção; tratarResposta decide o que é erro
 const api = axios.create({
@@ -10,48 +12,6 @@ const api = axios.create({
   transformResponse: (texto) => texto,
   validateStatus: () => true
 })
-
-// Sessão salva no navegador: { token, idConsultor, nome } ou null
-export function lerSessao() {
-  try {
-    return JSON.parse(localStorage.getItem(CHAVE_SESSAO))
-  } catch {
-    return null
-  }
-}
-
-// Apaga a sessão (logout ou token expirado)
-export function encerrarSessao() {
-  try {
-    localStorage.removeItem(CHAVE_SESSAO)
-  } catch {
-    // sem acesso ao localStorage: não há o que apagar
-  }
-}
-
-// Atualiza dados locais não sensíveis do consultor autenticado e avisa os componentes do layout.
-export function atualizarSessao(dados) {
-  try {
-    const sessao = lerSessao()
-    if (!sessao) return
-    const atualizada = { ...sessao, ...dados }
-    localStorage.setItem(CHAVE_SESSAO, JSON.stringify(atualizada))
-    window.dispatchEvent(new CustomEvent('datalens:perfil-atualizado', { detail: dados }))
-  } catch {
-    // A atualização no servidor continua válida mesmo quando o navegador bloqueia o armazenamento local.
-  }
-}
-
-// Login: guarda o token devolvido pela API para as próximas requisições
-export async function entrar(email, senha) {
-  const sessao = await requisitar('/auth/login', { method: 'POST', body: JSON.stringify({ email, senha }) })
-  try {
-    localStorage.setItem(CHAVE_SESSAO, JSON.stringify(sessao))
-  } catch {
-    // sem localStorage a sessão não persiste, mas o login funcionou
-  }
-  return sessao
-}
 
 // Requisição JSON com o token; erro da API vira Error com a mensagem em português
 export async function requisitar(caminho, opcoes = {}) {
@@ -87,9 +47,9 @@ export async function enviarArquivo(caminho, arquivo, aoProgredir) {
   return tratarResposta(resposta.status, resposta.data, caminho)
 }
 
-// Header Authorization com o token da sessão, se houver
+// Header Authorization com o token da sessão (store Pinia), se houver
 function cabecalhoToken() {
-  const token = lerSessao()?.token
+  const token = useSessaoStore().token
   return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
@@ -97,7 +57,7 @@ function cabecalhoToken() {
 function tratarResposta(status, texto, caminho) {
   const corpo = lerJson(texto)
   if (status === 401 && caminho !== '/auth/login') {
-    encerrarSessao()
+    useSessaoStore().sair()
     window.location.assign('/login')
     throw new Error('Sessão expirada. Entre novamente.')
   }

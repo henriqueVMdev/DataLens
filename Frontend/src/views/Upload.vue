@@ -192,8 +192,10 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { storeToRefs } from 'pinia'
 import { FileText, FileSpreadsheet, Trash2, Check, CircleCheck, CircleAlert, Info, Table } from 'lucide-vue-next'
-import { enviarArquivo, requisitar } from '../services/api'
+import { requisitar } from '../services/api'
+import { ETAPAS, useUploadStore } from '../stores/upload'
 import { formatarNumero, formatarTamanho } from '../utils/formatar'
 
 const EXTENSOES = ['xlsx', 'xls', 'csv']
@@ -207,18 +209,14 @@ const TEXTO_STATUS = {
   FALHA_GRAVACAO: 'Falha ao gravar'
 }
 
-// Etapas exibidas; a API faz validação, padronização e importação de uma vez
-const etapas = ['Upload', 'Validação', 'Padronização', 'Revisão', 'Importação']
-const ETAPA_VALIDACAO = 1
-const etapaAtual = ref(0)
+const etapas = ETAPAS
+
+// Arquivo, etapa, progresso e resultado ficam na store (stores/upload.js)
+const upload = useUploadStore()
+const { arquivo, status, progresso, etapaAtual, resultado, erro } = storeToRefs(upload)
 
 const seletor = ref(null)
-const arquivo = ref(null)
 const arrastando = ref(false)
-const status = ref('') // 'enviando' | 'processando' | 'concluido'
-const progresso = ref(0)
-const erro = ref('')
-const resultado = ref(null) // resposta de POST /importacoes
 const historico = ref([]) // GET /importacoes
 
 onMounted(carregarHistorico)
@@ -261,40 +259,17 @@ function carregarArquivo(novoArquivo) {
     return
   }
 
-  arquivo.value = novoArquivo
-  enviar()
+  enviar(novoArquivo)
 }
 
-// Envia para a API e mostra o resultado: sucesso conclui todas as etapas, erro para na validação
-async function enviar() {
-  status.value = 'enviando'
-  progresso.value = 0
-  resultado.value = null
-  etapaAtual.value = 0
-
-  try {
-    resultado.value = await enviarArquivo('/importacoes', arquivo.value, (percentual) => {
-      progresso.value = percentual
-      if (percentual === 100) {
-        status.value = 'processando'
-        etapaAtual.value = ETAPA_VALIDACAO
-      }
-    })
-    etapaAtual.value = resultado.value.status === 'SUCESSO' ? etapas.length : ETAPA_VALIDACAO
-  } catch (falha) {
-    erro.value = falha.message
-  }
-  status.value = 'concluido'
+// Envia pela store e atualiza o histórico com o novo registro de telemetria
+async function enviar(novoArquivo) {
+  await upload.enviar(novoArquivo)
   carregarHistorico()
 }
 
 function removerArquivo() {
-  arquivo.value = null
-  status.value = ''
-  progresso.value = 0
-  etapaAtual.value = 0
-  resultado.value = null
-  erro.value = ''
+  upload.$reset()
 }
 
 // Barra azul durante o envio, verde no sucesso e vermelha se houver erro

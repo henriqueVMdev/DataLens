@@ -74,14 +74,15 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { KeyRound, LogOut, RotateCcw, Rows3, Save, ShieldCheck, UserRound } from 'lucide-vue-next'
-import { atualizarSessao, encerrarSessao, lerSessao, requisitar } from '../services/api'
+import { requisitar } from '../services/api'
+import { useSessaoStore } from '../stores/sessao'
 import { iniciais } from '../utils/formatar'
 import { lerLinhasPorPagina, restaurarPreferencias, salvarLinhasPorPagina } from '../utils/preferencias'
 
 const router = useRouter()
-const sessao = ref(lerSessao())
+const sessao = useSessaoStore()
 const perfil = ref(null)
-const nome = ref(sessao.value?.nome || '')
+const nome = ref(sessao.nome || '')
 const senhaAtual = ref('')
 const novaSenha = ref('')
 const confirmarSenha = ref('')
@@ -94,7 +95,7 @@ onMounted(async () => {
   try {
     perfil.value = await requisitar('/perfil')
     nome.value = perfil.value.nome
-    atualizarSessao({ nome: perfil.value.nome })
+    sessao.atualizar({ nome: perfil.value.nome })
   } catch (falha) {
     erro.value = true
     mensagem.value = falha.message || 'Não foi possível carregar seu perfil.'
@@ -107,7 +108,7 @@ async function salvarNome() {
   try {
     perfil.value = await requisitar('/perfil', { method: 'PUT', body: JSON.stringify({ nome: nome.value.trim() }) })
     nome.value = perfil.value.nome
-    atualizarSessao({ nome: perfil.value.nome })
+    sessao.atualizar({ nome: perfil.value.nome })
     erro.value = false
     mensagem.value = 'Nome atualizado com sucesso.'
   } catch (falha) {
@@ -170,7 +171,7 @@ function restaurar() {
 }
 
 function sair() {
-  encerrarSessao()
+  sessao.sair()
   router.replace('/login')
 }
 </script>
