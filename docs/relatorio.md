@@ -38,7 +38,7 @@ Todos os testes usam dados fictícios. Comandos: `./mvnw test` (pasta `Backend`)
 | `test_analise.py` | 11 | Média, mediana, desvio padrão, quartis, proporções, histograma, Shapiro-Wilk, qui-quadrado e Spearman com resultado calculado à mão; base pequena e vazia |
 | `test_insights.py` | 2 | As três regras de insight e carteira que não gera nenhum |
 
-### API Java — 62 testes
+### API Java — 63 testes
 
 | Classe | Testes | O que cobre |
 |---|---|---|
@@ -51,7 +51,7 @@ Todos os testes usam dados fictícios. Comandos: `./mvnw test` (pasta `Backend`)
 | `AutenticacaoServiceTest` | 4 | Login válido gera token; senha errada e email inexistente dão 401; segredo JWT curto impede a subida |
 | `SegurancaConfigTest` | 8 | Login, acesso com token, CORS e saúde pública (`GET /saude`) |
 | `TratadorDeErrosTest` | 7 | Erros em português, erro inesperado sem detalhes internos, exceções próprias |
-| `InsightTest`, `RegrasModelTest` | 6 | Herança do Insight, status do cliente e meta do consultor |
+| `InsightTest`, `RegrasModelTest` | 7 | Herança do Insight, status do cliente, ticket médio e meta do consultor |
 | `AnaliseServiceTest`, `DatalensApplicationTests` | 2 | Envio da carteira ao Python e subida da aplicação |
 
 ### Teste ponta a ponta
