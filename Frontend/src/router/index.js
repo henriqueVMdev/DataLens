@@ -26,7 +26,7 @@ const routes = [
         component: AppLayout,
         meta: { privada: true },
         children: [
-            { path: 'dashboard', name: 'dashboard', component: () => import('../views/Dashboard.vue'), meta: { titulo: 'Dashboard' } },
+            { path: 'dashboard', name: 'dashboard', component: () => import('../views/Dashboard.vue'), meta: { titulo: 'Visão Geral' } },
             { path: 'clientes', name: 'clientes', component: Clientes, meta: { titulo: 'Clientes' } },
             { path: 'consultores', name: 'consultores', component: Consultores, meta: { titulo: 'Consultores' } },
             { path: 'analises', alias: 'relatorios', name: 'analises', component: () => import('../views/Analises.vue'), meta: { titulo: 'Análises' } },

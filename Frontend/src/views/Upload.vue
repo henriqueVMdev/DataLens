@@ -1,6 +1,6 @@
 <template>
   <div class="max-w-4xl mx-auto flex flex-col gap-8">
-    <h1 class="font-instrument text-3xl md:text-4xl font-bold">Importar Dados</h1>
+    <h1 class="font-instrument text-3xl md:text-4xl font-bold">Importação de Dados</h1>
 
     <!-- Etapas da importação -->
     <ol class="flex items-start">
