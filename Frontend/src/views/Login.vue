@@ -13,7 +13,7 @@
 
         <router-link to="/" class="flex items-center gap-3">
           <span class="w-10 h-10 rounded-md bg-slate-900 text-white flex items-center justify-center">
-            <ChartColumn class="w-5 h-5" />
+            <img :src="iconeDataLens" alt="" class="w-5 h-5" />
           </span>
           <span class="font-instrument text-3xl font-bold">DataLens</span>
         </router-link>
@@ -115,8 +115,9 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
-import { ArrowLeft, ChartColumn, Mail, Lock, Eye, EyeOff, LogIn } from 'lucide-vue-next'
+import { ArrowLeft, Mail, Lock, Eye, EyeOff, LogIn } from 'lucide-vue-next'
 import { useSessaoStore } from '../stores/sessao'
+import iconeDataLens from '../assets/favicon.svg'
 
 const CHAVE_EMAIL = 'datalens:email'
 
