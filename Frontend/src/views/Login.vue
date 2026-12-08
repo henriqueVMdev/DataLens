@@ -12,9 +12,7 @@
         </router-link>
 
         <router-link to="/" class="flex items-center gap-3">
-          <span class="w-10 h-10 rounded-md bg-slate-900 text-white flex items-center justify-center">
-            <img :src="iconeDataLens" alt="" class="w-5 h-5" />
-          </span>
+          <img :src="iconeDataLens" alt="" class="h-5 w-auto" />
           <span class="font-instrument text-3xl font-bold">DataLens</span>
         </router-link>
 
