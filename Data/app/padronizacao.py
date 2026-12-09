@@ -10,6 +10,9 @@ from decimal import Decimal, InvalidOperation
 FATURAMENTO_NIVEL_A = Decimal("150000")
 FATURAMENTO_NIVEL_B = Decimal("70000")
 
+# Limite da coluna clientes.faturamento, NUMERIC(15,2): no máximo 13 dígitos antes da vírgula
+FATURAMENTO_MAXIMO = Decimal(10) ** 13
+
 # Equivalências de segmento: nome oficial -> grafias aceitas (comparadas sem acento, caixa e pontuação)
 SEGMENTOS = {
     "Indústria": ["IND", "INDUSTRIA", "INDUSTRIAL"],
@@ -78,15 +81,24 @@ def padronizar_servicos(valor: str) -> list[str]:
 
 def converter_faturamento(valor) -> Decimal | None:
     """Converte valor ou faixa de faturamento em número. Faixa ("R$500k–R$2M") vira o ponto médio.
-    None = não foi possível entender o valor."""
-    if isinstance(valor, numbers.Real):
-        return Decimal(str(valor)).quantize(Decimal("0.01"))
-    partes = re.split(r"\s+(?:a|ate)\s+|-", _simplificar_valor(str(valor)))
-    numeros = [_converter_numero(parte) for parte in partes]
-    if None in numeros:
+    None = não foi possível entender o valor, ou ele é negativo, booleano ou grande demais para o banco."""
+    # bool é subclasse de int: sem esta checagem, True viraria Decimal("True") e derrubaria o processamento
+    if isinstance(valor, bool):
         return None
-    # ponytail: faixa vira o ponto médio (AGENTS.md §9 item 1); troque aqui se a equipe decidir outro critério
-    return (sum(numeros) / len(numeros)).quantize(Decimal("0.01"))
+    try:
+        if isinstance(valor, numbers.Real):
+            numero = Decimal(str(valor)).quantize(Decimal("0.01"))
+        else:
+            partes = re.split(r"\s+(?:a|ate)\s+|-", _simplificar_valor(str(valor)))
+            numeros = [_converter_numero(parte) for parte in partes]
+            if None in numeros:
+                return None
+            # ponytail: faixa vira o ponto médio (AGENTS.md §9 item 1); troque aqui se a equipe decidir outro critério
+            numero = (sum(numeros) / len(numeros)).quantize(Decimal("0.01"))
+    except InvalidOperation:
+        # infinito ou número com dígitos demais para arredondar em centavos
+        return None
+    return numero if 0 <= numero < FATURAMENTO_MAXIMO else None
 
 
 def _simplificar_valor(texto: str) -> str:

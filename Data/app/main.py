@@ -1,17 +1,33 @@
 """API do serviço de processamento: chamada só pelo backend Java, nunca pelo front."""
 
+import logging
+
 from fastapi import Body, FastAPI, UploadFile
+from fastapi.responses import JSONResponse
 
 from app.analise import analisar
 from app.processamento import padronizar_cliente, processar
 
 app = FastAPI(title="DataLens - Processamento de planilhas")
+log = logging.getLogger(__name__)
+
+MENSAGEM_ERRO_INESPERADO = ("Não foi possível processar a planilha: algum valor está num formato inesperado. "
+                            "Confira os dados e envie de novo.")
 
 
 @app.post("/processar")
 async def processar_planilha(arquivo: UploadFile) -> dict:
-    """Recebe a planilha (campo multipart "arquivo") e devolve o resultado da validação/padronização."""
-    return processar(await arquivo.read(), arquivo.filename or "")
+    """Recebe a planilha (campo multipart "arquivo") e devolve o resultado da validação/padronização.
+    Erro inesperado vira 422 no mesmo formato da resposta, com um problema do arquivo, em vez de 500."""
+    conteudo = await arquivo.read()
+    try:
+        return processar(conteudo, arquivo.filename or "")
+    except Exception:
+        log.exception("Erro inesperado ao processar %s", arquivo.filename)
+        problema = {"linha": None, "campo": "arquivo", "mensagem": MENSAGEM_ERRO_INESPERADO,
+                    "valorOriginal": None, "valorSugerido": None}
+        return JSONResponse(status_code=422, content={"valido": False, "registrosLidos": 0, "registros": [],
+                                                      "problemas": [problema], "insights": []})
 
 
 @app.post("/padronizar-cliente")

@@ -116,6 +116,42 @@ def test_endpoint_recebe_multipart():
     assert resposta.json()["registros"][0]["segmento"] == "Tecnologia"
 
 
+def test_faturamento_booleano_e_negativo_viram_problema_como_o_texto_negativo():
+    resultado = processar(xlsx([
+        ["Ana", 1, "A", "TI", True, "Cloud"],
+        ["Ana", 2, "B", "TI", False, "Cloud"],
+        ["Ana", 3, "C", "TI", -5000, "Cloud"],
+        ["Ana", 4, "D", "TI", 1e20, "Cloud"],
+        ["Ana", 5, "E", "TI", "-5000", "Cloud"],
+        ["Ana", 6, "F", "TI", 0, "Cloud"],
+    ]), "a.xlsx")
+
+    problemas = [(p["linha"], p["campo"], p["mensagem"]) for p in resultado["problemas"]]
+    assert problemas == [(linha, "faturamento", "Valor de faturamento inválido.") for linha in (2, 3, 4, 5, 6)]
+
+
+def test_faturamento_zero_e_aceito_na_planilha():
+    resultado = processar(xlsx([["Ana", 1, "A", "TI", 0, "Cloud"]]), "a.xlsx")
+
+    assert resultado["valido"] is True
+    assert resultado["registros"][0]["faturamento"] == 0.0
+    assert resultado["registros"][0]["nivel"] == "C"
+
+
+def test_erro_inesperado_no_processamento_vira_422_com_problema(monkeypatch):
+    def falhar(conteudo, nome_arquivo):
+        raise RuntimeError("falha simulada")
+
+    monkeypatch.setattr("app.main.processar", falhar)
+    resposta = TestClient(app).post("/processar", files={"arquivo": ("a.xlsx", b"qualquer")})
+
+    assert resposta.status_code == 422
+    corpo = resposta.json()
+    assert corpo["valido"] is False
+    assert corpo["problemas"][0]["campo"] == "arquivo"
+    assert "Não foi possível processar a planilha" in corpo["problemas"][0]["mensagem"]
+
+
 def test_padroniza_cliente_avulso_com_as_regras_do_upload():
     from app.processamento import padronizar_cliente
     # faixa "R$500k–R$2M" -> ponto médio 1.250.000 -> nível A; "IND." -> Indústria; nome só com espaços normalizados

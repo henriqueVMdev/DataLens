@@ -34,6 +34,19 @@ def test_faturamento_invalido(valor):
     assert converter_faturamento(valor) is None
 
 
+@pytest.mark.parametrize("valor", [True, False, -5000, 1e20, 10**13, "9999999999999999999", float("inf")])
+def test_faturamento_booleano_negativo_ou_acima_do_limite_e_recusado(valor):
+    assert converter_faturamento(valor) is None
+
+
+def test_faturamento_zero_continua_aceito():
+    assert converter_faturamento(0) == Decimal("0.00")
+
+
+def test_faturamento_logo_abaixo_do_limite_e_aceito():
+    assert converter_faturamento(Decimal("9999999999999.99")) == Decimal("9999999999999.99")
+
+
 def test_limites_do_nivel():
     assert calcular_nivel(Decimal("150000")) == "A"
     assert calcular_nivel(Decimal("149999.99")) == "B"
