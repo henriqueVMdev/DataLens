@@ -61,7 +61,12 @@ function tratarResposta(status, texto, caminho) {
     window.location.assign('/login')
     throw new Error('Sessão expirada. Entre novamente.')
   }
-  if (status >= 400) throw new Error(corpo?.mensagem || 'Erro ao comunicar com o servidor.')
+  if (status >= 400) {
+    // status junto do erro, para a tela tratar casos específicos (ex.: 403 no cadastro desativado)
+    const erro = new Error(corpo?.mensagem || 'Erro ao comunicar com o servidor.')
+    erro.status = status
+    throw erro
+  }
   return corpo
 }
 

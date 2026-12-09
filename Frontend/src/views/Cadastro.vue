@@ -133,7 +133,8 @@ async function criarConta() {
     await sessao.login(form.email, form.senha)
     router.push('/dashboard')
   } catch (erro) {
-    erroCadastro.value = erro.message
+    // 403 = cadastro público desativado na API (CADASTRO_HABILITADO=false)
+    erroCadastro.value = erro.status === 403 ? 'Cadastro temporariamente desativado' : erro.message
   } finally {
     carregando.value = false
   }
