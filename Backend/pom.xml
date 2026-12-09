@@ -28,6 +28,8 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
+		<!-- vazio por padrão: plugins (ex.: JaCoCo) podem definir; o surefire acrescenta o fuso a ele -->
+		<argLine></argLine>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -97,6 +99,14 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<!-- testes no mesmo fuso da API (o @SpringBootTest não executa o main, que define o fuso) -->
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>@{argLine} -Duser.timezone=America/Sao_Paulo</argLine>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>
