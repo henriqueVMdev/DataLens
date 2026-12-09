@@ -62,6 +62,21 @@ class SegurancaConfigTest {
 	}
 
 	@Test
+	void loginNaoDiferenciaMaiusculasNoEmail() throws Exception {
+		Consultor ana = new Consultor();
+		ana.setNome("Ana Souza");
+		ana.setEmail("ana.souza@exemplo.com");
+		ana.setSenha("datalens123");
+		consultores.save(ana);
+
+		mvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"email\": \"Ana.Souza@exemplo.com\", \"senha\": \"datalens123\"}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.token").isNotEmpty())
+				.andExpect(jsonPath("$.nome").value("Ana Souza"));
+	}
+
+	@Test
 	void cadastroEPublicoEPermiteLogarComANovaConta() throws Exception {
 		mvc.perform(post("/auth/cadastro").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"nome\": \"Nova\", \"email\": \"nova@exemplo.com\", \"senha\": \"senha-nova\"}"))

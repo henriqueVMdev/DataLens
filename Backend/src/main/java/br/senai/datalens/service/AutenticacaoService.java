@@ -34,7 +34,7 @@ public class AutenticacaoService {
 
 	// mesma mensagem para email inexistente e senha errada: não revela quais emails existem
 	public TokenDTO login(LoginDTO login) {
-		Consultor consultor = consultores.findByEmail(login.email())
+		Consultor consultor = consultores.findByEmailIgnoreCase(login.email().trim())
 				.filter(encontrado -> encontrado.autenticar(login.senha()))
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email ou senha inválidos."));
 		return new TokenDTO(gerarToken(consultor), consultor.getIdConsultor(), consultor.getNome());

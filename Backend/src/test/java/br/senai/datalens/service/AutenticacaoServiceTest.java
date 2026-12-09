@@ -27,7 +27,7 @@ class AutenticacaoServiceTest {
 	@Test
 	void loginValidoGeraTokenComIdDoConsultor() {
 		Consultor ana = consultor();
-		when(consultores.findByEmail("ana@exemplo.com")).thenReturn(Optional.of(ana));
+		when(consultores.findByEmailIgnoreCase("ana@exemplo.com")).thenReturn(Optional.of(ana));
 
 		TokenDTO token = autenticacao.login(new LoginDTO("ana@exemplo.com", "senha-certa"));
 
@@ -39,14 +39,14 @@ class AutenticacaoServiceTest {
 	@Test
 	void senhaErradaDa401() {
 		Consultor ana = consultor();
-		when(consultores.findByEmail("ana@exemplo.com")).thenReturn(Optional.of(ana));
+		when(consultores.findByEmailIgnoreCase("ana@exemplo.com")).thenReturn(Optional.of(ana));
 
 		assertNaoAutorizado(new LoginDTO("ana@exemplo.com", "senha-errada"));
 	}
 
 	@Test
 	void emailInexistenteDa401() {
-		when(consultores.findByEmail("ninguem@exemplo.com")).thenReturn(Optional.empty());
+		when(consultores.findByEmailIgnoreCase("ninguem@exemplo.com")).thenReturn(Optional.empty());
 
 		assertNaoAutorizado(new LoginDTO("ninguem@exemplo.com", "qualquer"));
 	}
