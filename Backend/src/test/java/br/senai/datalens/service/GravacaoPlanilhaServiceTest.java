@@ -97,6 +97,23 @@ class GravacaoPlanilhaServiceTest {
 		});
 	}
 
+	@Test
+	void uploadDeOutroClienteNaoApagaOsInsightsDoPrimeiro() {
+		InsightGeradoDTO do1001 = new InsightGeradoDTO("oportunidade", "Cross-sell", "do 1001", 200000.0, "1001");
+		InsightGeradoDTO carteiraAntiga = new InsightGeradoDTO("risco", "Concentração", "carteira antiga", 80.0, null);
+		InsightGeradoDTO do1002 = new InsightGeradoDTO("risco", "Churn", "do 1002", 50000.0, "1002");
+		InsightGeradoDTO carteiraNova = new InsightGeradoDTO("risco", "Concentração", "carteira nova", 60.0, null);
+		RegistroPlanilhaDTO outroCliente = new RegistroPlanilhaDTO(2, "Ana", "1002", "Loja", "Comércio", 'C',
+				new BigDecimal("50000"), List.of(new ServicoContratadoDTO("Cloud", null)));
+
+		gravacao.gravar(List.of(registro("200000", 'A', "Cloud")), List.of(do1001, carteiraAntiga), consultoresDaPlanilha);
+		gravacao.gravar(List.of(outroCliente), List.of(do1002, carteiraNova), consultoresDaPlanilha);
+
+		// o do 1001 continua; o da carteira é trocado pelo do último upload
+		assertThat(insights.findAll()).extracting(insight -> insight.getDescricao())
+				.containsExactlyInAnyOrder("do 1001", "do 1002", "carteira nova");
+	}
+
 	// cliente 1001 da Ana; o primeiro serviço tem data, os demais não
 	private static RegistroPlanilhaDTO registro(String faturamento, char nivel, String... nomesServicos) {
 		List<ServicoContratadoDTO> contratados = new ArrayList<>();

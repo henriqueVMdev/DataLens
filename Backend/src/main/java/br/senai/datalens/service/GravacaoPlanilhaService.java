@@ -86,9 +86,10 @@ public class GravacaoPlanilhaService {
 		});
 	}
 
-	// ponytail: os insights do último upload substituem todos os anteriores; acumular por upload se a equipe pedir
+	// os insights novos substituem só os dos clientes desta planilha e os da carteira toda;
+	// insights de clientes que não vieram no upload (inclusive de outros consultores) continuam
 	private void substituirInsights(List<InsightGeradoDTO> gerados, Map<String, Cliente> clientesPorCodigo) {
-		insights.deleteAllInBatch();
+		insights.apagarDosClientesEDaCarteira(clientesPorCodigo.values());
 		for (InsightGeradoDTO gerado : gerados) {
 			Insight insight = Insight.criar(gerado.tipo());
 			insight.setTag(gerado.tag());
